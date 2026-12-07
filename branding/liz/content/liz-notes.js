@@ -125,7 +125,10 @@ const $ = (s, r = document) => r.querySelector(s);
 // o Windows com "efeitos de animacao" desligados liga o prefers-reduced-motion; esta pagina e justamente
 // a apresentacao animada das novidades, entao as animacoes ficam sempre ligadas aqui.
 const reduced = false;
-const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+// paginas chrome:// tem innerHTML filtrado (tira botoes, atributos...); o DOMParser monta sem filtro
+const parser = new DOMParser();
+const frag = (html) => { const f = document.createDocumentFragment(); for (const n of [...parser.parseFromString('<body>' + html.trim(), 'text/html').body.childNodes]) f.append(document.importNode(n, true)); return f; };
+const h = (html) => frag(html).firstElementChild;
 const CUR = RELEASES[0];
 
 // icones em pixel (grade 12x12): o = cor do Liz, l = clara, w = branca
@@ -291,8 +294,8 @@ function showRelease(r, btn, animate = true) {
   movePill(btn);
   const grp = (key, label, list) => !list.length ? '' : `<section class="grp ${key}"><h3><span class="k">${label}</span><small>${list.length} ${list.length === 1 ? 'item' : 'itens'}</small></h3>
     <ul>${list.map((t, i) => `<li style="--i:${i}">${t}</li>`).join('')}</ul></section>`;
-  rel.innerHTML = `<div class="head"><h2>Liz ${r.v}</h2><span>${r.date}</span>${r === CUR ? '<span class="tag">atual</span>' : ''}</div>
-    <p class="summary">${r.summary}</p>${grp('new', 'Novo', r.new)}${grp('better', 'Melhorado', r.better)}${grp('fix', 'Corrigido', r.fix)}`;
+  rel.replaceChildren(frag(`<div class="head"><h2>Liz ${r.v}</h2><span>${r.date}</span>${r === CUR ? '<span class="tag">atual</span>' : ''}</div>
+    <p class="summary">${r.summary}</p>${grp('new', 'Novo', r.new)}${grp('better', 'Melhorado', r.better)}${grp('fix', 'Corrigido', r.fix)}`));
   [...rel.children].forEach((c, i) => c.style.setProperty('--i', i));
   rel.classList.remove('swap'); void rel.offsetWidth; if (animate) rel.classList.add('swap');
 }

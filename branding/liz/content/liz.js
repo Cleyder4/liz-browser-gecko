@@ -406,6 +406,17 @@ var LizBrowser = {
         group.collapsed = false;
       }
       gBrowser.selectedTab = tab;
+      if (updated) {
+        // a sessao restaurada as vezes devolve o foco para a aba antiga logo depois: volta para as novidades
+        for (let ms of [400, 1500]) {
+          setTimeout(() => {
+            if (!tab.closing && gBrowser.selectedTab !== tab) {
+              gBrowser.showTab(tab);
+              gBrowser.selectedTab = tab;
+            }
+          }, ms);
+        }
+      }
       let spec = tab.linkedBrowser.currentURI.spec;
       if (updated ? spec !== notesUrl : !spec.startsWith(this.NOTES_URL)) {
         tab.linkedBrowser.loadURI(Services.io.newURI(notesUrl), {
@@ -1670,6 +1681,12 @@ var LizBrowser = {
     if (window.closed) {
       return;
     }
+    // o Liz sempre abre maximizado (janelas pop-up, sem barra de ferramentas, ficam como estao)
+    this.safe("maximize", () => {
+      if (window.toolbar.visible && window.windowState === window.STATE_NORMAL) {
+        window.maximize();
+      }
+    });
     this.safe("spaces", () => {
       // so a primeira janela usa o espaco salvo; as outras tambem, o que e o esperado
       for (let t of gBrowser.tabs) {

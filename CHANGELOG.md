@@ -7,6 +7,8 @@ O texto de cada seção vira a descrição da Release no GitHub.
 - Cada destaque ganhou uma demonstração animada (aviso no canto, novidades abrindo sozinhas, introdução, ícones, cubo no lugar da raposa, barra horizontal).
 - Histórico por versão: escolha a versão na barra e veja o que é Novo, Melhorado e Corrigido.
 - As animações aparecem mesmo com os efeitos de animação do Windows desligados.
+- Depois de atualizar, o Liz vai direto para a aba de novidades, mesmo que a sessão restaurada tente voltar para outra aba.
+- O Liz sempre abre maximizado.
 
 ## 1.3.5
 - O aviso de versão nova aparece num cartão no canto inferior direito (com "Reiniciar e atualizar" e "Ver novidades"), em vez da barra em cima da página.
