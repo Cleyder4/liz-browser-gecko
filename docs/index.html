@@ -26,6 +26,8 @@
  --night:#12062b;--l1:#c48cff;--l2:#a971ec;--l3:#8f56da;--l4:#753bc8;--l5:#5b21b6;
  --mint:#c48cff;--pink:#ff6fa8;--yel:#ffd24a;--blue:#58c4ff;--ora:#ff9f5a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* o Samsung Internet só deixa de recolorir o site quando ele declara um tema escuro: aqui o "tema escuro" usa as mesmas cores */
+@media (prefers-color-scheme: dark){:root{--bg:#f8f4ff;--ink:#1c1030;--mute:#5d5175;--card:#ffffff;--line:#e6dcf7}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
