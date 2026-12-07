@@ -2,6 +2,12 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.3.3
+- Os ícones do Liz (cubo, cubo LGBTQIAPN+, sapinho, gatinho e cachorrinho) aparecem em Configurações › Aparência › Mais ícones, no lugar dos ícones do Firefox. A escolha muda o ícone da barra de tarefas, da área de trabalho e do menu Iniciar.
+- A escolha nas Configurações e no Menu do Liz andam juntas, e saiu o grupo "Bônus" (que pedia para tornar o navegador padrão).
+- Sem logos do Firefox ou da Mozilla: a raposa e as logos (Sobre, Configurações, conta, ilustrações) viraram o cubo do Liz (`overlay/`).
+- Abas na horizontal: a barra volta a ter uma fileira só (a Biblioteca ficava empilhada e deixava a barra com o dobro da altura).
+
 ## 1.3.2
 - O atualizador já vem apontando para as Releases deste repositório.
 - Comparação de memória com o Zen no README e em `docs/memoria.md` (~40% menos RAM com as mesmas páginas).

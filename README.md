@@ -81,7 +81,7 @@ O motor do Firefox já tem partes centrais em Rust (Stylo para o CSS, WebRender 
 
 ## Identidade visual
 
-O Liz é roxo, com um cubo 3×3 como logo. No *Menu do Liz* dá para trocar o ícone do navegador:
+O Liz é roxo, com um cubo 3×3 como logo. Dá para trocar o ícone do navegador no *Menu do Liz* (⋯ › Ícone do navegador) ou em *Configurações › Aparência › Mais ícones*. No Windows, a troca vale também para a barra de tarefas, a área de trabalho e o menu Iniciar:
 
 <p align="center">
   <img src="docs/assets/logo-cubo.svg" width="72" alt="Cubo">&nbsp;&nbsp;&nbsp;
@@ -100,7 +100,7 @@ O Liz é roxo, com um cubo 3×3 como logo. No *Menu do Liz* dá para trocar o í
 | ![](https://img.shields.io/badge/-%20-5b21b6?style=flat-square) | `#5b21b6` | cubo (canto escuro) |
 | ![](https://img.shields.io/badge/-%20-1d1a24?style=flat-square) | `#1d1a24` | fundo da barra lateral |
 
-Os arquivos ficam em [`docs/assets/`](docs/assets) e os ícones do programa em [`branding/liz/`](branding/liz).
+Os arquivos ficam em [`docs/assets/`](docs/assets), os ícones do programa em [`branding/liz/`](branding/liz) e os ícones alternativos do Windows em [`icons/`](icons) (gerados por `scripts/make-icons.py`).
 
 ## Atalhos
 

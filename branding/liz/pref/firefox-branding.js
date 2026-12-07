@@ -108,4 +108,5 @@ pref("liz.tabs.rename", true);           // clique duplo no nome da aba para ren
 pref("liz.media.widget", true);          // controle da midia tocando, no pe da barra lateral
 pref("liz.shortcuts.zen", true);         // Ctrl+Shift+C copia o endereco, Ctrl+Alt+Q/E troca de espaco etc.
 pref("browser.ctrlTab.sortByRecentlyUsed", true); // Ctrl+Tab na ordem de uso, como no Zen
+pref("browser.shell.customIcon.enabled", true);          // Configuracoes > Aparencia > Mais icones (icones do Liz)
 pref("liz.palette.newTabButton", true);  // o botao "Nova aba" abre a caixa de pesquisa (como no Zen)

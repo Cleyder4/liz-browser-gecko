@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.2",
+  VERSION: "1.3.3",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -478,6 +478,28 @@ var LizBrowser = {
     nav.insertBefore(btn, target || nav.firstChild);
     this.applyLogo();
   },
+  // O icone do Liz (barra lateral) e o icone do Windows (barra de tarefas, area de trabalho e menu Iniciar)
+  // andam juntos: escolher em um lugar muda o outro. "cube" e o icone padrao do liz.exe.
+  setLogo(key) {
+    Services.prefs.setStringPref("liz.ui.logo", key);
+    if (!this.isWindows) {
+      return;
+    }
+    let want = key === "cube" ? "default" : key;
+    if ((Services.prefs.getStringPref("browser.shell.customIcon.id", "") || "default") === want) {
+      return;
+    }
+    try {
+      let { CustomIconManager, ICON_CATALOG } = ChromeUtils.importESModule("moz-src:///browser/components/shell/CustomIconManager.sys.mjs");
+      if (want === "default") {
+        CustomIconManager.revert().catch(console.error);
+      } else if (ICON_CATALOG[want]) {
+        CustomIconManager.apply(want).catch(console.error);
+      }
+    } catch (e) {
+      console.error("Liz: icone do Windows", e);
+    }
+  },
   applyLogo() {
     let name = Services.prefs.getStringPref("liz.ui.logo", "cube");
     let url = this.logoUrl(name);
@@ -531,9 +553,7 @@ var LizBrowser = {
     let ic = this.submenu(p, "Ícone do navegador");
     let cur = Services.prefs.getStringPref("liz.ui.logo", "cube");
     for (let [key, label] of this.LOGO_CHOICES) {
-      this.menuItem(ic, label, () => {
-        Services.prefs.setStringPref("liz.ui.logo", key);
-      }, { type: "radio", checked: key === cur, class: "menuitem-iconic", image: this.logoUrl(key) });
+      this.menuItem(ic, label, () => this.setLogo(key), { type: "radio", checked: key === cur, class: "menuitem-iconic", image: this.logoUrl(key) });
     }
     let side = this.submenu(p, "Barra lateral");
     let compact = Services.prefs.getBoolPref("liz.compact", false);
@@ -1571,6 +1591,13 @@ var LizBrowser = {
     }
     if (data === "liz.ui.logo") {
       this.applyLogo();
+    } else if (data === "browser.shell.customIcon.id") {
+      // escolhido em Configuracoes > Aparencia > Mais icones
+      let id = Services.prefs.getStringPref(data, "") || "default";
+      let key = id === "default" ? "cube" : id;
+      if ((key === "cube" || this.ICONS[key] || key === "pride") && Services.prefs.getStringPref("liz.ui.logo", "cube") !== key) {
+        Services.prefs.setStringPref("liz.ui.logo", key);
+      }
     } else if (data === "liz.spaces") {
       this.renderSpaceUI();
     } else if (data === "liz.windowControls") {
@@ -1617,11 +1644,11 @@ var LizBrowser = {
     window.addEventListener("keydown", this, true);
     window.addEventListener("contextmenu", this, true);
     this.safe("tools", () => this.initTools());
-    for (let p of ["liz.ui.logo", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls"]) {
+    for (let p of ["liz.ui.logo", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls", "browser.shell.customIcon.id"]) {
       Services.prefs.addObserver(p, this);
     }
     window.addEventListener("unload", () => {
-      for (let p of ["liz.ui.logo", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls"]) {
+      for (let p of ["liz.ui.logo", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls", "browser.shell.customIcon.id"]) {
         Services.prefs.removeObserver(p, this);
       }
     }, { once: true });

@@ -10,8 +10,11 @@ O que faz:
   1. copia branding/liz para <src>/browser/branding/liz;
   2. liga liz.css e liz.js em todas as janelas (browser.xhtml e browser-main.js);
   3. Windows: instalador com nome proprio (nao mistura com o Firefox);
-  4. grava <src>/mozconfig = mozconfigs/common + mozconfigs/<plataforma> + traducao + extras;
-  5. opcional: --update-repo dono/repo grava o repositorio do GitHub de onde o Liz baixa atualizacoes.
+  4. Windows: icones do Liz (cubo LGBTQIAPN+, sapinho, gatinho, cachorrinho) em
+     Configuracoes > Aparencia > Mais icones, no lugar dos icones do Firefox; e copia overlay/
+     por cima do codigo (cubo do Liz no lugar da raposa e da logo do Firefox);
+  5. grava <src>/mozconfig = mozconfigs/common + mozconfigs/<plataforma> + traducao + extras;
+  6. opcional: --update-repo dono/repo grava o repositorio do GitHub de onde o Liz baixa atualizacoes.
 """
 import argparse
 import os
@@ -47,6 +50,82 @@ def edit_once(path, marker, old, new):
     print(f"   alterado: {path}")
 
 
+# Icones do Liz no seletor "Mais icones" (so Windows). Os ids de recurso do Firefox (1100..1107)
+# sao reaproveitados: o .ico de cada um e trocado pelo desenho do Liz e a lista passa a ter so os do Liz.
+LIZ_ICONS = [
+    # (id no catalogo, arquivo em icons/, .ico do Firefox substituido, id do recurso, en-US, pt-BR)
+    ("pride", "cubo-lgbt", "pride", 1106, "LGBTQIAPN+ cube", "Cubo LGBTQIAPN+"),
+    ("frog", "sapinho", "retro2004", 1100, "Frog", "Sapinho"),
+    ("cat", "gatinho", "retro2017", 1101, "Kitten", "Gatinho"),
+    ("dog", "cachorrinho", "pixelated", 1104, "Puppy", "Cachorrinho"),
+]
+
+
+def apply_icons(src, l10n_base):
+    shell = os.path.join(src, "browser", "components", "shell")
+    for _, name, target, _, _, _ in LIZ_ICONS:
+        shutil.copyfile(os.path.join(ROOT, "icons", name + ".ico"), os.path.join(shell, "icons", target + ".ico"))
+    # o liz.exe so pega os .ico novos se o splash.rc for recompilado
+    rc = os.path.join(src, "browser", "app", "splash.rc")
+    if os.path.exists(rc):
+        os.utime(rc, None)
+
+    mgr = os.path.join(shell, "CustomIconManager.sys.mjs")
+    text = read(mgr)
+    if "liz-icons" in text:
+        print(f"   ja aplicado: {mgr}")
+    else:
+        nl = "\r\n" if "\r\n" in text else "\n"
+        entries = [
+            "  default: Object.freeze({",
+            "    iconResourceId: 0,",
+            '    preview: "chrome://branding/content/icon64.png",',
+            '    l10nId: "liz-browser-icon-cube",',
+            "  }),",
+        ]
+        for key, _, target, res, _, _ in LIZ_ICONS:
+            entries += [
+                f"  {key}: Object.freeze({{",
+                f"    iconResourceId: {res},",
+                f'    preview: "chrome://browser/content/icons/{target}.ico",',
+                f'    l10nId: "liz-browser-icon-{key}",',
+                "  }),",
+            ]
+        block = nl.join(["// liz-icons: so os icones do Liz (gerados por scripts/make-icons.py)",
+                         "export const ICON_CATALOG = Object.freeze({", *entries, "});"])
+        new, n = re.subn(r"export const ICON_CATALOG = Object\.freeze\(\{.*?\r?\n\}\);", lambda m: block, text, count=1, flags=re.S)
+        if n != 1:
+            sys.exit(f"ERRO: nao achei ICON_CATALOG em {mgr}")
+        write(mgr, new)
+        print(f"   alterado: {mgr}")
+
+    # sem o grupo "Bonus" (pedia para tornar o navegador padrao e fixar na barra de tarefas)
+    edit_once(
+        os.path.join(src, "browser", "components", "preferences", "preferences.js"),
+        'groupIds: ["browserIconBasic"],',
+        'groupIds: ["browserIconBasic", "browserIconBonus"],',
+        'groupIds: ["browserIconBasic"],',
+    )
+
+    ftls = [(os.path.join(src, "browser", "locales", "en-US", "browser", "preferences", "browserIcon.ftl"), 4, "Cube")]
+    if l10n_base:
+        ftls.append((os.path.join(l10n_base, "pt-BR", "browser", "browser", "preferences", "browserIcon.ftl"), 5, "Cubo"))
+    for ftl, col, cube in ftls:
+        if not os.path.exists(ftl):
+            print(f"   (sem {ftl})")
+            continue
+        text = read(ftl)
+        if "liz-browser-icon-cube" in text:
+            print(f"   ja aplicado: {ftl}")
+            continue
+        nl = "\r\n" if "\r\n" in text else "\n"
+        add = ["", "## Icones do Liz", "", "liz-browser-icon-cube =", f"    .label = {cube}"]
+        for icon in LIZ_ICONS:
+            add += ["", f"liz-browser-icon-{icon[0]} =", f"    .label = {icon[col]}"]
+        write(ftl, text.rstrip() + nl + nl.join(add) + nl)
+        print(f"   alterado: {ftl}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", required=True, help="pasta do codigo do Firefox")
@@ -62,7 +141,7 @@ def main():
     if not os.path.isfile(os.path.join(src, "mach")):
         sys.exit(f"ERRO: {src} nao parece o codigo do Firefox (falta o mach)")
 
-    print("== 1/4 Marca do Liz")
+    print("== 1/5 Marca do Liz")
     dst = os.path.join(src, "browser", "branding", "liz")
     shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, "branding", "liz"), dst)
@@ -77,7 +156,7 @@ def main():
         write(pref, text)
         print(f"   atualizacoes de: github.com/{a.update_repo}")
 
-    print("== 2/4 Interface do Liz (liz.css e liz.js em todas as janelas)")
+    print("== 2/5 Interface do Liz (liz.css e liz.js em todas as janelas)")
     edit_once(
         os.path.join(src, "browser", "base", "content", "browser.xhtml"),
         "chrome://branding/content/liz.css",
@@ -93,7 +172,7 @@ def main():
         "window.onload = gBrowserInit.onLoad.bind(gBrowserInit);",
     )
 
-    print("== 3/4 Instalador do Windows com nome proprio")
+    print("== 3/5 Instalador do Windows com nome proprio")
     nsi = os.path.join(src, "browser", "installer", "windows", "nsis", "defines.nsi.in")
     if os.path.exists(nsi):
         text = read(nsi)
@@ -107,7 +186,30 @@ def main():
             write(nsi, new)
             print(f"   alterado: {nsi}")
 
-    print("== 4/4 mozconfig")
+    print("== 4/5 Icones do Liz (Mais icones) e cubo do Liz no lugar das logos do Firefox")
+    apply_icons(src, a.l10n_base)
+    over = os.path.join(ROOT, "overlay")
+    n = 0
+    for base, _, files in os.walk(over):
+        for f in files:
+            rel = os.path.relpath(os.path.join(base, f), over)
+            target = os.path.join(src, rel)
+            if not os.path.exists(target):
+                print(f"   aviso: {rel} nao existe mais no Firefox (ignorado)")
+                continue
+            shutil.copyfile(os.path.join(base, f), target)
+            n += 1
+    print(f"   {n} imagens do Firefox trocadas pelo cubo do Liz (overlay/)")
+    # create_rc.py pergunta ao git a data do milestone.txt; num repositorio sem commits (fetch-source.py
+    # --git-init) o git falha e o liz.exe nao recompila. Sem a data, o Firefox ja usa um valor padrao.
+    edit_once(
+        os.path.join(src, "config", "create_rc.py"),
+        "except Exception:  # liz",
+        "    except MissingVCSTool:\n",
+        "    except Exception:  # liz: tambem repositorio sem commits\n",
+    )
+
+    print("== 5/5 mozconfig")
     if a.mozconfig:
         target = os.path.join(src, "mozconfig")
         # so copia se mudou: um mozconfig diferente obriga a reconfigurar (e recompilar) tudo

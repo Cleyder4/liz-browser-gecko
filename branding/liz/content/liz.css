@@ -1505,3 +1505,22 @@ tab.tabbrowser-tab[liz-glance] {
 tab.tabbrowser-tab[liz-empty] {
   display: none !important;
 }
+
+/* 1.3.3: abas na horizontal: rodape (Biblioteca e "+") lado a lado, na mesma altura das abas */
+#tabbrowser-tabs[orient="horizontal"] .liz-space-footer {
+  flex-direction: row !important;
+  align-self: center;
+  gap: 2px;
+  padding: 0 4px !important;
+}
+#tabbrowser-tabs[orient="horizontal"] .liz-foot-btn {
+  width: 30px !important;
+  height: 30px !important;
+}
+#tabbrowser-tabs[orient="horizontal"] :is(#liz-media, #liz-clear-row) {
+  display: none !important;
+}
+/* o "+" das abas ja abre a pesquisa; o "+" do rodape (pasta/espaco) fica no menu do cubo */
+#tabbrowser-tabs[orient="horizontal"] .liz-space-footer > .liz-add {
+  display: none !important;
+}
