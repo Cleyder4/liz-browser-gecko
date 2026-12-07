@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.5",
+  VERSION: "1.3.6",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -368,9 +368,12 @@ var LizBrowser = {
     }
     // acabou de atualizar (ja tinha outra versao): abre as novidades, como no Zen.
     // Numa instalacao nova quem aparece e a introducao.
-    if (seen && seen !== this.VERSION) {
+    let updated = !!seen && seen !== this.VERSION;
+    if (updated) {
       open = true;
     }
+    // "#atualizado" faz a pagina tocar a abertura animada com a versao nova
+    let notesUrl = this.NOTES_URL + (updated ? "#atualizado" : "");
     Services.prefs.setStringPref("liz.updates.version", this.VERSION);
     let list = this.spaces;
     let space = list.find(s => s.id === "novidades") || list.find(s => s.name === "Novidades");
@@ -382,7 +385,7 @@ var LizBrowser = {
     let group = (gBrowser.tabGroups || []).find(g => g.label === this.UPDATES_FOLDER);
     let tab = group?.tabs.find(t => (t.linkedBrowser?.currentURI?.spec || "").startsWith(this.NOTES_URL) || t.getAttribute("liz-notes"));
     if (!tab) {
-      tab = gBrowser.addTrustedTab(this.NOTES_URL, {
+      tab = gBrowser.addTrustedTab(notesUrl, {
         inBackground: true,
         createLazyBrowser: !open,
         lazyTabTitle: "Novidades do Liz Browser " + this.VERSION,
@@ -403,8 +406,9 @@ var LizBrowser = {
         group.collapsed = false;
       }
       gBrowser.selectedTab = tab;
-      if (tab.linkedBrowser.currentURI.spec !== this.NOTES_URL) {
-        tab.linkedBrowser.loadURI(Services.io.newURI(this.NOTES_URL), {
+      let spec = tab.linkedBrowser.currentURI.spec;
+      if (updated ? spec !== notesUrl : !spec.startsWith(this.NOTES_URL)) {
+        tab.linkedBrowser.loadURI(Services.io.newURI(notesUrl), {
           triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
         });
       }

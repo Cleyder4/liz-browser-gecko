@@ -2,6 +2,12 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.3.6
+- Página de novidades refeita: depois de atualizar, uma abertura animada monta o cubo, gira como um cubo mágico e mostra a versão nova, com confete em pixels.
+- Cada destaque ganhou uma demonstração animada (aviso no canto, novidades abrindo sozinhas, introdução, ícones, cubo no lugar da raposa, barra horizontal).
+- Histórico por versão: escolha a versão na barra e veja o que é Novo, Melhorado e Corrigido.
+- As animações aparecem mesmo com os efeitos de animação do Windows desligados.
+
 ## 1.3.5
 - O aviso de versão nova aparece num cartão no canto inferior direito (com "Reiniciar e atualizar" e "Ver novidades"), em vez da barra em cima da página.
 - Depois de atualizar, a aba de novidades abre sozinha.

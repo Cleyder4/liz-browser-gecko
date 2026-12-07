@@ -3,228 +3,298 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novidades do Liz Browser Gecko 1.1</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='%23a855f7'/%3E%3C/svg%3E">
+<title>Novidades do Liz Browser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='18' height='18' rx='4' fill='%23c48cff'/%3E%3Crect x='23' y='2' width='18' height='18' rx='4' fill='%23a971ec'/%3E%3Crect x='44' y='2' width='18' height='18' rx='4' fill='%238f56da'/%3E%3Crect x='2' y='23' width='18' height='18' rx='4' fill='%23a971ec'/%3E%3Crect x='23' y='23' width='18' height='18' rx='4' fill='%238f56da'/%3E%3Crect x='44' y='23' width='18' height='18' rx='4' fill='%23753bc8'/%3E%3Crect x='2' y='44' width='18' height='18' rx='4' fill='%238f56da'/%3E%3Crect x='23' y='44' width='18' height='18' rx='4' fill='%23753bc8'/%3E%3Crect x='44' y='44' width='18' height='18' rx='4' fill='%235b21b6'/%3E%3C/svg%3E">
+<!-- Pagina de novidades do Liz. O conteudo (versoes, destaques e listas) fica em liz-notes.js. -->
 <style>
   :root {
     color-scheme: dark;
-    --bg: #110e16; --bg2: #17131e; --card: rgba(255,255,255,.035); --card2: rgba(255,255,255,.06);
-    --fg: #f1eef6; --muted: #a59fb3; --dim: #6f6980; --line: rgba(255,255,255,.08);
-    --accent: #a855f7; --accent2: #c084fc; --accent3: #e9d5ff;
+    --bg: #0e0b13; --bg2: #16111d; --card: rgba(255,255,255,.04); --line: rgba(255,255,255,.08);
+    --fg: #f3f0f8; --muted: #aaa3b8; --dim: #776f88;
+    --accent: #a855f7; --accent2: #c084fc; --accent3: #e9d5ff; --pink: #ec4899; --blue: #6366f1;
+    --new: #a855f7; --better: #38bdf8; --fix: #34d399;
+    --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.3,1.45,.5,1);
   }
   @media (prefers-color-scheme: light) {
-    :root { color-scheme: light; --bg: #f4f2f8; --bg2: #ece8f3; --card: rgba(255,255,255,.8); --card2: #fff;
-      --fg: #1b1724; --muted: #625c70; --dim: #8e889b; --line: rgba(20,10,40,.09); --accent3: #6b21a8; }
+    :root { color-scheme: light; --bg: #f6f4fa; --bg2: #ece8f3; --card: rgba(255,255,255,.8); --line: rgba(20,10,40,.09);
+      --fg: #1b1724; --muted: #5f5970; --dim: #8e889b; --accent3: #6b21a8; }
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 500 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; overflow-x: hidden; }
-  /* fundo: grade de pixels bem suave e um brilho na cor do Liz que respira */
-  .bgfx { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  body.splashing { overflow: hidden; }
+  body.splashing main { opacity: 0; }
+  main { transition: opacity .6s var(--ease); }
+  .px { display: block; shape-rendering: crispEdges; }
+
+  /* ================= cubo (abertura, topo e demonstracao) ================= */
+  .bigcube { position: relative; width: 150px; height: 150px; }
+  .bigcube i { position: absolute; width: 30%; height: 30%; border-radius: 22%; transition: background-color .3s; }
+  .bigcube i.turn { animation: twist .5s var(--ease); }
+  @keyframes twist { 40% { transform: scale(.78) rotate(var(--tw, 90deg)); } }
+  .bigcube.assemble i { animation: fly .9s var(--spring) both; }
+  @keyframes fly { from { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(.2); opacity: 0; } }
+
+  /* ================= abertura (so depois de atualizar) ================= */
+  #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); cursor: pointer; overflow: hidden;
+    transition: opacity .8s var(--ease), visibility .8s, transform .8s var(--ease); }
+  #splash[hidden] { display: none; }
+  #splash.out { opacity: 0; visibility: hidden; transform: scale(1.08); }
+  #splash .rays { position: absolute; width: 160vmax; height: 160vmax; left: 50%; top: 50%; margin: -80vmax 0 0 -80vmax;
+    background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--accent) 26%, transparent), transparent 28%, color-mix(in srgb, var(--pink) 18%, transparent), transparent 60%, color-mix(in srgb, var(--blue) 22%, transparent), transparent);
+    mask-image: radial-gradient(circle, #000 0, transparent 40%); animation: spin 10s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  #splash .inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+  #splash .bigcube { filter: drop-shadow(0 24px 60px color-mix(in srgb, var(--accent) 60%, transparent)); }
+  #splash .label { text-align: center; }
+  #splash .label small { display: block; color: var(--muted); font-size: 14px; letter-spacing: 4px; text-transform: uppercase; opacity: 0; animation: up .6s var(--ease) 1s forwards; }
+  #splash .label b { display: inline-flex; font-size: 72px; font-weight: 760; letter-spacing: -2px; line-height: 1.1; perspective: 400px; }
+  #splash .label b span { display: inline-block; opacity: 0; transform: translateY(46px) rotateX(-90deg); animation: digit .7s var(--spring) forwards;
+    background: linear-gradient(180deg, #fff 20%, var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @media (prefers-color-scheme: light) { #splash .label b span { background-image: linear-gradient(180deg, #3b0764, var(--accent)); } }
+  @keyframes digit { to { opacity: 1; transform: none; } }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  #splash .skip { position: absolute; bottom: 30px; color: var(--dim); font-size: 12.5px; opacity: 0; animation: up .5s ease 1.8s forwards; }
+  #splash .bar { position: absolute; bottom: 0; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--accent), var(--pink)); animation: load 3.4s linear .3s forwards; }
+  @keyframes load { to { width: 100%; } }
+
+  /* ================= fundo vivo ================= */
+  .aurora { position: fixed; left: -10vw; right: -10vw; top: -25vh; height: 95vh; pointer-events: none; z-index: 0; filter: blur(80px); opacity: .7; }
+  .aurora i { position: absolute; border-radius: 50%; animation: drift 18s ease-in-out infinite alternate; }
+  .aurora i:nth-child(1) { width: 46vw; height: 46vw; left: 6vw; top: 0; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .aurora i:nth-child(2) { width: 38vw; height: 38vw; left: 50vw; top: 8vh; background: color-mix(in srgb, var(--pink) 34%, transparent); animation-duration: 23s; animation-delay: -7s; }
+  .aurora i:nth-child(3) { width: 34vw; height: 34vw; left: 28vw; top: 22vh; background: color-mix(in srgb, var(--blue) 38%, transparent); animation-duration: 27s; animation-delay: -13s; }
+  @media (prefers-color-scheme: light) { .aurora { opacity: .32; } }
+  @keyframes drift { 0% { translate: 0 0; scale: 1; } 50% { translate: 6vw 4vh; scale: 1.15; } 100% { translate: -5vw 2vh; scale: .92; } }
+  #fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  .grid { position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 28px 28px; mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 10%, transparent 70%); opacity: .55; }
-  .glow { position: fixed; left: 50%; top: -260px; width: 1100px; height: 620px; translate: -50% 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent), transparent); filter: blur(10px); animation: breathe 7s ease-in-out infinite; }
-  @keyframes breathe { 50% { opacity: .55; scale: 1.08; } }
-  main { position: relative; z-index: 1; width: min(1040px, 100% - 48px); margin: 0 auto; padding: 72px 0 90px; }
+    background-size: 32px 32px; mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 10%, transparent 70%); opacity: .55; }
 
-  /* ---------- topo */
-  .hero { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; }
-  .cube { width: 132px; height: 132px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; filter: drop-shadow(0 18px 40px color-mix(in srgb, var(--accent) 45%, transparent)); }
-  .cube i { border-radius: 9px; animation: drop .7s cubic-bezier(.3,1.5,.5,1) both; transition: background-color .25s; }
-  .cube i.turn { animation: turn .5s ease-in-out; }
-  @keyframes drop { from { transform: translateY(-40px) scale(.3); opacity: 0; } }
-  @keyframes turn { 50% { transform: scaleY(.08); filter: brightness(1.6); } }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 16%, transparent);
-    color: var(--accent3); font-size: 12.5px; font-weight: 600; letter-spacing: .3px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
-  .eyebrow .dot { width: 8px; height: 8px; background: var(--accent2); animation: blink 1.6s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: .25; } }
-  h1 { margin: 14px 0 6px; font-size: clamp(34px, 5vw, 52px); line-height: 1.05; font-weight: 700; letter-spacing: -1.4px; }
-  h1 .v { background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent2)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 5s linear infinite; }
-  @keyframes shine { to { background-position: -200% 0; } }
-  .lede { color: var(--muted); font-size: 16.5px; max-width: 560px; margin: 0; }
-  .stats { display: flex; gap: 28px; margin-top: 22px; }
-  .stat b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
-  .stat span { color: var(--dim); font-size: 12.5px; }
-
-  /* ---------- navegacao */
-  nav { position: sticky; top: 14px; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; margin: 46px 0 34px; padding: 6px; width: fit-content;
-    border-radius: 14px; background: color-mix(in srgb, var(--bg2) 82%, transparent); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--line), 0 10px 30px rgba(0,0,0,.18); }
-  nav a { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 9px; color: var(--muted); text-decoration: none; font-size: 13.5px; transition: background .15s, color .15s; }
-  nav a:hover, nav a.on { background: var(--card2); color: var(--fg); }
-  nav a .px { width: 16px; height: 16px; }
-
-  /* ---------- destaques */
-  .sec-title { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--dim); }
-  .sec-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 52px; }
-  .fcard { position: relative; padding: 24px 22px 22px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; transition: transform .25s, box-shadow .25s; }
-  .fcard:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 18px 40px rgba(0,0,0,.25); }
-  .fcard::before { content: ""; position: absolute; inset: -1px; background: radial-gradient(400px 160px at var(--mx, 50%) -20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
-  .fcard:hover::before { opacity: 1; }
-  .tile { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 18px;
-    background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
-  .tile .px { width: 30px; height: 30px; }
-  .fcard:hover .tile .px { animation: hop .5s steps(4); }
-  @keyframes hop { 50% { transform: translateY(-4px); } }
-  .fcard h3 { margin: 0 0 6px; font-size: 17.5px; font-weight: 650; letter-spacing: -.2px; }
-  .fcard p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-  .tag { position: absolute; top: 20px; right: 18px; font-size: 11px; font-weight: 700; letter-spacing: .8px; color: var(--accent3); padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
-
-  /* ---------- listas por area */
-  .groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 52px; }
-  .group { padding: 22px 24px 18px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
-  .group header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .group header .tile { width: 40px; height: 40px; border-radius: 11px; margin: 0; }
-  .group header .tile .px { width: 22px; height: 22px; }
-  .group h3 { margin: 0; font-size: 16.5px; font-weight: 650; }
-  .group header small { margin-left: auto; color: var(--dim); font-size: 12px; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li { position: relative; padding: 8px 0 8px 22px; color: var(--muted); font-size: 14.2px; line-height: 1.5; border-top: 1px solid var(--line); }
-  li:first-child { border-top: 0; }
-  li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 7px; height: 7px; background: var(--accent); box-shadow: 2px 2px 0 color-mix(in srgb, var(--accent) 35%, transparent); }
-  li b { color: var(--fg); font-weight: 600; }
-
-  /* ---------- linha do tempo */
-  .timeline { position: relative; padding-left: 30px; }
-  .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--accent), var(--line)); }
-  .tl { position: relative; padding: 0 0 22px; }
-  .tl::before { content: ""; position: absolute; left: -27px; top: 6px; width: 12px; height: 12px; background: var(--bg); box-shadow: inset 0 0 0 3px var(--accent); }
-  .tl.now::before { background: var(--accent); animation: ping 2s ease-out infinite; }
-  @keyframes ping { 0% { box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 12px transparent; } }
-  .tl b { font-size: 15px; } .tl span { color: var(--dim); font-size: 13px; margin-left: 8px; }
-  .tl p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-
-  footer { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; display: flex; gap: 10px; align-items: center; }
-  footer .px { width: 16px; height: 16px; flex: none; }
-
-  /* entrada ao rolar */
-  .rv { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0s); }
+  main { position: relative; z-index: 1; width: min(1100px, 100% - 48px); margin: 0 auto; padding: 60px 0 90px; }
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease) var(--d, 0s), transform .7s var(--ease) var(--d, 0s); }
   .rv.in { opacity: 1; transform: none; }
-  .px { display: block; shape-rendering: crispEdges; image-rendering: pixelated; }
-  @media (max-width: 860px) { .feat, .groups { grid-template-columns: 1fr; } .hero { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .rv { opacity: 1; transform: none; } }
+
+  /* ================= topo ================= */
+  .hero { display: grid; grid-template-columns: auto 1fr; gap: 44px; align-items: center; min-height: 250px; }
+  .hero .bigcube { width: 150px; height: 150px; filter: drop-shadow(0 22px 50px color-mix(in srgb, var(--accent) 50%, transparent)); animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-9px) rotate(-2deg); } }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px 5px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+    color: var(--accent3); background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--accent2); animation: blink 1.4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  h1 { margin: 14px 0 8px; font-size: clamp(38px, 5.6vw, 62px); line-height: 1.02; font-weight: 760; letter-spacing: -1.8px; }
+  h1 .v { display: inline-flex; color: var(--accent2); filter: drop-shadow(0 4px 22px color-mix(in srgb, var(--pink) 45%, transparent)); }
+  h1 .v .roll span span { background: linear-gradient(180deg, var(--accent2), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @keyframes shine { to { background-position: -300% 0; } }
+  .roll { display: inline-block; height: 1.05em; overflow: hidden; vertical-align: bottom; }
+  .roll > span { display: flex; flex-direction: column; transition: transform 1.3s var(--ease); }
+  .lede { color: var(--muted); font-size: 17px; max-width: 620px; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip { display: flex; align-items: baseline; gap: 8px; padding: 8px 15px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .chip b { font-size: 22px; font-weight: 720; font-variant-numeric: tabular-nums; }
+  .chip span { color: var(--muted); font-size: 13px; }
+  .chip.new b { color: var(--new); } .chip.better b { color: var(--better); } .chip.fix b { color: var(--fix); }
+
+  /* ================= destaques com mini demonstracoes ================= */
+  .sec { display: flex; align-items: center; gap: 12px; margin: 66px 0 20px; font-size: 12.5px; font-weight: 650; letter-spacing: 1.8px; text-transform: uppercase; color: var(--dim); }
+  .sec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  .spot { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; perspective: 1400px; }
+  .hl { position: relative; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden;
+    opacity: 0; transform: translateY(46px) rotateX(16deg) scale(.95);
+    transition: opacity .8s var(--ease) var(--d, 0s), transform .8s var(--ease) var(--d, 0s), box-shadow .3s; }
+  .hl.in { opacity: 1; transform: none; }
+  .hl.live { transition: opacity .3s, transform .25s var(--ease), box-shadow .3s; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .hl:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent), 0 26px 60px rgba(0,0,0,.3); }
+  .hl::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); }
+  .hl:hover::after { opacity: 1; }
+  .hl .stage { height: 190px; position: relative; overflow: hidden; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), var(--bg2); border-bottom: 1px solid var(--line); }
+  .hl .txt { padding: 18px 22px 22px; }
+  .hl .ver { position: absolute; top: 12px; left: 12px; z-index: 2; font-size: 11px; font-weight: 700; letter-spacing: .6px; padding: 3px 8px; border-radius: 6px;
+    color: var(--accent3); background: color-mix(in srgb, var(--bg) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+  .hl .ver.now { color: #fff; background: linear-gradient(135deg, var(--accent), var(--pink)); box-shadow: none; }
+  .hl h3 { margin: 0 0 6px; font-size: 18px; font-weight: 680; letter-spacing: -.3px; }
+  .hl p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .hl.big { grid-column: span 2; }
+  .hl.big .stage { height: 230px; }
+  @media (max-width: 760px) { .hl.big { grid-column: auto; } }
+
+  /* janelinha usada nas demonstracoes */
+  .win { position: relative; width: 250px; height: 150px; border-radius: 12px; background: #1d1726; box-shadow: 0 16px 40px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08); overflow: hidden; }
+  @media (prefers-color-scheme: light) { .win { background: #fff; box-shadow: 0 16px 40px rgba(40,20,80,.15), inset 0 0 0 1px rgba(0,0,0,.08); } }
+  .win .bar { position: absolute; left: 0; right: 0; top: 0; height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: rgba(168,85,247,.16); }
+  .win .bar i { height: 10px; width: 30px; border-radius: 4px; background: rgba(160,140,190,.35); flex: none; }
+  .win .bar i.sel { background: var(--accent); }
+  .win .side { position: absolute; left: 0; top: 0; bottom: 0; width: 58px; padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; background: rgba(168,85,247,.12); }
+  .win .side i { height: 8px; border-radius: 3px; background: rgba(160,140,190,.35); }
+  .win .side i.sel { background: var(--accent); }
+  .win .page { position: absolute; left: 64px; right: 6px; top: 6px; bottom: 6px; border-radius: 7px; background: rgba(160,140,190,.1); }
+  .win .page::before, .win .page::after { content: ""; position: absolute; left: 10px; height: 6px; border-radius: 3px; background: rgba(160,140,190,.3); }
+  .win .page::before { top: 12px; width: 55%; } .win .page::after { top: 24px; width: 35%; }
+
+  /* demo: aviso no canto */
+  .d-corner .page { left: 6px; top: 28px; }
+  .d-corner .toast { position: absolute; right: 8px; bottom: 8px; width: 118px; height: 42px; border-radius: 9px; background: #2c2338; box-shadow: 0 8px 20px rgba(0,0,0,.4), inset 3px 0 0 var(--accent);
+    display: flex; align-items: center; gap: 6px; padding: 0 8px; animation: toast 4.4s var(--ease) infinite; }
+  @media (prefers-color-scheme: light) { .d-corner .toast { background: #f3ecfd; } }
+  .d-corner .toast i { width: 14px; height: 14px; border-radius: 3px; background: var(--accent2); flex: none; }
+  .d-corner .toast u { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .d-corner .toast u::before, .d-corner .toast u::after { content: ""; height: 5px; border-radius: 3px; background: rgba(160,140,190,.5); }
+  .d-corner .toast u::after { width: 60%; background: var(--accent); }
+  .d-corner .cursor { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(168,85,247,.5); animation: cur 4.4s var(--ease) infinite; }
+  @keyframes toast { 0%, 12% { transform: translateX(140px); } 24%, 74% { transform: none; } 80% { transform: scale(.94); } 90%, 100% { transform: translateY(60px); opacity: 0; } }
+  @keyframes cur { 0%, 40% { left: 60px; top: 70px; opacity: 0; } 50% { opacity: 1; } 70% { left: 200px; top: 128px; opacity: 1; } 80% { transform: scale(.7); } 90%, 100% { left: 200px; top: 128px; opacity: 0; } }
+
+  /* demo: novidades abrem sozinhas */
+  .d-notes .side i:nth-child(5) { background: var(--pink); transform-origin: left; animation: newtab 4.6s var(--ease) infinite; }
+  .d-notes .page { overflow: hidden; }
+  .d-notes .page b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--pink)); clip-path: circle(0 at 50% 50%); animation: reveal 4.6s var(--ease) infinite; }
+  .d-notes .page b span { animation: pop 4.6s var(--spring) infinite; }
+  @keyframes newtab { 0%, 12% { transform: scaleX(0); } 22%, 100% { transform: none; } }
+  @keyframes reveal { 0%, 24% { clip-path: circle(0 at 50% 50%); } 40%, 88% { clip-path: circle(80% at 50% 50%); } 100% { clip-path: circle(0 at 50% 50%); } }
+  @keyframes pop { 0%, 34% { transform: scale(.3) translateY(10px); opacity: 0; } 46%, 86% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+
+  /* demo: icones */
+  .d-icons { display: flex; gap: 14px; }
+  .d-icons .ic { width: 58px; height: 58px; border-radius: 15px; display: grid; place-items: center; background: rgba(160,140,190,.12); box-shadow: inset 0 0 0 1px var(--line);
+    animation: hop 2.8s var(--spring) infinite; animation-delay: var(--d); }
+  .d-icons .ic .px { width: 40px; height: 40px; }
+  @keyframes hop { 0%, 55%, 100% { transform: none; } 18% { transform: translateY(-14px) rotate(-7deg); } 32% { transform: scale(1.08, .92); } }
+
+  /* demo: sem raposa (a forma vira o cubo) */
+  .d-nofox { position: relative; width: 120px; height: 120px; }
+  .d-nofox .fox, .d-nofox .cube9 { position: absolute; inset: 0; }
+  .d-nofox .fox { border-radius: 50%; background: conic-gradient(from 200deg, #ff9500, #ff3b30, #7b2cbf, #ff9500); animation: foxout 4.4s var(--ease) infinite; }
+  .d-nofox .fox::after { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: var(--bg2); }
+  .d-nofox .cube9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .d-nofox .cube9 i { border-radius: 8px; animation: tilein 4.4s var(--spring) infinite; animation-delay: var(--d); }
+  @keyframes foxout { 0%, 26% { transform: none; opacity: 1; filter: none; } 42%, 100% { transform: scale(.2) rotate(200deg); opacity: 0; filter: blur(8px); } }
+  @keyframes tilein { 0%, 36% { transform: scale(0) rotate(-90deg); } 50%, 90% { transform: none; } 100% { transform: scale(0); } }
+
+  /* demo: barra horizontal numa fileira */
+  .d-horiz .bar { height: 44px; align-items: flex-start; padding-top: 6px; animation: squash 4.4s var(--ease) infinite; }
+  .d-horiz .bar em { margin-left: auto; display: flex; flex-wrap: wrap; gap: 3px; width: 31px; animation: unstack 4.4s var(--ease) infinite; }
+  .d-horiz .bar em i { width: 14px; height: 10px; }
+  .d-horiz .page { left: 6px; top: 50px; animation: pageup 4.4s var(--ease) infinite; }
+  @keyframes squash { 0%, 30% { height: 44px; padding-top: 6px; } 45%, 88% { height: 22px; padding-top: 6px; } 100% { height: 44px; } }
+  @keyframes unstack { 0%, 30% { width: 31px; } 45%, 88% { width: 80px; } 100% { width: 31px; } }
+  @keyframes pageup { 0%, 30% { top: 50px; } 45%, 88% { top: 28px; } 100% { top: 50px; } }
+
+  /* demo: introducao */
+  .d-intro { display: flex; align-items: center; gap: 22px; }
+  .d-intro .bigcube { width: 100px; height: 100px; }
+  .d-intro .steps { display: flex; flex-direction: column; gap: 7px; }
+  .d-intro .steps i { display: block; width: 92px; height: 18px; border-radius: 6px; background: rgba(160,140,190,.16); position: relative; overflow: hidden; }
+  .d-intro .steps i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent), var(--pink)); transform: scaleX(0); transform-origin: left;
+    animation: fill 5s var(--ease) infinite; animation-delay: var(--d); }
+  @keyframes fill { 0%, 8% { transform: scaleX(0); } 22%, 86% { transform: none; } 100% { transform: scaleX(0); opacity: 0; } }
+
+  /* demo: esta pagina */
+  .d-page { display: flex; gap: 10px; align-items: flex-end; }
+  .d-page b { width: 26px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, var(--accent2), var(--accent)); animation: eq 1.6s var(--ease) infinite alternate; animation-delay: var(--d); }
+  .d-page b:nth-child(even) { background: linear-gradient(180deg, var(--pink), var(--accent)); }
+  @keyframes eq { from { height: 20px; } to { height: var(--h); } }
+
+  /* demo: generica (icone em pixel pulsando) */
+  .d-px { width: 92px; height: 92px; border-radius: 24px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); animation: pulse 2.6s ease-out infinite; }
+  .d-px .px { width: 52px; height: 52px; animation: hop 2.6s var(--spring) infinite; }
+  @keyframes pulse { 70%, 100% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 0 24px transparent; } }
+
+  /* ================= versoes ================= */
+  .tabs { position: sticky; top: 12px; z-index: 5; display: flex; gap: 2px; padding: 5px; width: fit-content; max-width: 100%; overflow-x: auto; border-radius: 14px;
+    background: color-mix(in srgb, var(--bg2) 82%, transparent); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px var(--line), 0 12px 30px rgba(0,0,0,.18); scrollbar-width: none; }
+  .tabs button { position: relative; z-index: 1; appearance: none; border: 0; font: inherit; font-size: 13px; font-weight: 620; color: var(--muted); background: transparent;
+    padding: 7px 13px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: color .25s; }
+  .tabs button:hover { color: var(--fg); }
+  .tabs button.on { color: #fff; }
+  .tabs .pill { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--pink));
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent); transition: left .45s var(--spring), width .45s var(--spring); }
+  .release { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .release .head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .release .head h2 { margin: 0; font-size: 30px; font-weight: 740; letter-spacing: -.8px; }
+  .release .head span { color: var(--dim); }
+  .release .head .tag { padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--accent), var(--pink)); }
+  .release .summary { grid-column: 1 / -1; margin: -6px 0 2px; color: var(--muted); font-size: 15.5px; max-width: 780px; }
+  .release.swap > * { animation: swap .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  @keyframes swap { from { opacity: 0; transform: translateY(16px); filter: blur(5px); } }
+  .grp { padding: 18px 22px 12px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .grp h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 15px; font-weight: 680; }
+  .grp h3 .k { padding: 2px 9px; border-radius: 99px; font-size: 11px; letter-spacing: .7px; text-transform: uppercase; color: #fff; background: var(--kc); }
+  .grp h3 small { margin-left: auto; color: var(--dim); font-weight: 500; font-size: 12px; }
+  .grp.new { --kc: var(--new); } .grp.better { --kc: color-mix(in srgb, var(--better) 85%, #000); } .grp.fix { --kc: color-mix(in srgb, var(--fix) 70%, #000); }
+  .grp ul { list-style: none; margin: 0; padding: 0; }
+  .grp li { position: relative; padding: 9px 0 9px 24px; color: var(--muted); font-size: 14.2px; line-height: 1.5; border-top: 1px solid var(--line);
+    opacity: 0; transform: translateX(-12px); animation: li .5s var(--ease) forwards; animation-delay: calc(var(--i) * 50ms + 200ms); }
+  .grp li:first-child { border-top: 0; }
+  .grp li::before { content: ""; position: absolute; left: 3px; top: 16px; width: 8px; height: 8px; border-radius: 2px; background: var(--kc); box-shadow: 2px 2px 0 color-mix(in srgb, var(--kc) 35%, transparent); }
+  .grp li b { color: var(--fg); font-weight: 620; }
+  @keyframes li { to { opacity: 1; transform: none; } }
+
+  /* ================= recursos do Liz ================= */
+  .feat { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .fc { display: flex; gap: 14px; align-items: flex-start; padding: 15px 17px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); transition: transform .25s var(--ease), box-shadow .25s, opacity .7s var(--ease) var(--d, 0s); }
+  .fc:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .fc .tile { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .fc .tile .px { width: 24px; height: 24px; }
+  .fc:hover .tile .px { animation: hop 1s var(--spring); }
+  .fc b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+  .fc span { color: var(--muted); font-size: 13.2px; line-height: 1.45; }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  footer a { color: var(--accent2); text-decoration: none; }
+  footer button { appearance: none; border: 0; font: inherit; color: var(--accent2); background: none; padding: 0; cursor: pointer; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="bgfx"></div><div class="glow"></div>
+<div id="splash" hidden>
+  <div class="rays"></div>
+  <div class="inner">
+    <div class="bigcube" id="splash-cube"></div>
+    <div class="label"><small>Atualizado para</small><b id="splash-ver"></b></div>
+  </div>
+  <div class="skip">Clique em qualquer lugar para ver as novidades</div>
+  <div class="bar"></div>
+</div>
+
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="grid"></div>
+<canvas id="fx"></canvas>
+
 <main>
   <section class="hero">
-    <div class="cube" id="cube"></div>
+    <div class="bigcube" id="hero-cube"></div>
     <div>
-      <span class="eyebrow"><span class="dot"></span>Nova versão · Dezembro de 2026</span>
-      <h1>Liz Browser <span class="v">Gecko 1.3.5</span></h1>
-      <p class="lede">Introdução na primeira abertura, os ícones do Liz (cubo, cubo LGBTQIAPN+, sapinho, gatinho e cachorrinho) no Windows, nenhuma logo do Firefox, abas na horizontal numa fileira só e avisos de atualização no canto da tela. E da série 1.3: versão para Linux, espiada com Alt+clique, renomear abas e controle de mídia.</p>
-      <div class="stats">
-        <div class="stat"><b data-count="total">0</b><span>novidades</span></div>
-        <div class="stat"><b data-count="areas">0</b><span>áreas do navegador</span></div>
-        <div class="stat"><b data-count="fixes">0</b><span>correções</span></div>
+      <span class="eyebrow rv"><span class="dot"></span><span id="eyebrow">Novidades</span></span>
+      <h1 class="rv" style="--d:.06s">Liz Browser <span class="v" id="hero-ver"></span></h1>
+      <p class="lede rv" style="--d:.12s" id="lede"></p>
+      <div class="chips rv" style="--d:.18s">
+        <div class="chip new"><b data-count="new">0</b><span>novidades</span></div>
+        <div class="chip better"><b data-count="better">0</b><span>melhorias</span></div>
+        <div class="chip fix"><b data-count="fix">0</b><span>correções</span></div>
       </div>
     </div>
   </section>
 
-  <nav id="nav">
-    <a href="#destaques" data-ico="spark">Destaques</a>
-    <a href="#motor" data-ico="layers">Motor Gecko</a>
-    <a href="#historico" data-ico="box">Histórico</a>
-  </nav>
+  <h2 class="sec rv">Destaques recentes</h2>
+  <div class="spot" id="spot"></div>
 
-  <h2 class="sec-title rv" id="destaques">Destaques desta versão</h2>
-  <div class="feat">
-    <article class="fcard rv" style="--d:0s"><span class="tag">1.3</span><div class="tile" data-ico="window"></div>
-      <h3>Espiada (Glance)</h3>
-      <p>Segure Alt e clique num link: a página abre num cartão por cima da atual. Esc fecha; os botões ao lado abrem como aba ou dividem a tela.</p></article>
-    <article class="fcard rv" style="--d:.08s"><span class="tag">1.3</span><div class="tile" data-ico="spark"></div>
-      <h3>Renomear abas</h3>
-      <p>Clique duas vezes no nome de uma aba (ou botão direito › Renomear aba). Deixe vazio para voltar ao título do site.</p></article>
-    <article class="fcard rv" style="--d:.16s"><span class="tag">1.3</span><div class="tile" data-ico="pip"></div>
-      <h3>Controle de mídia</h3>
-      <p>Quando outra aba está tocando, aparece um cartão no pé da barra lateral para pausar, silenciar ou ir até ela.</p></article>
-    <article class="fcard rv" style="--d:.24s"><span class="tag">1.3</span><div class="tile" data-ico="spaces"></div>
-      <h3>Atalhos do Zen</h3>
-      <p>Ctrl+Shift+C copia o endereço (Ctrl+Alt+Shift+C como Markdown), Ctrl+Alt+Q/E troca de espaço, Ctrl+roda do mouse na barra lateral também, Ctrl+Alt+C liga o modo compacto.</p></article>
-    <article class="fcard rv" style="--d:0s"><span class="tag">1.3</span><div class="tile" data-ico="star"></div>
-      <h3>Voltar a aba fixada</h3>
-      <p>Navegou dentro de um Essencial? Botão direito › Voltar ao endereço fixado.</p></article>
-    <article class="fcard rv" style="--d:.08s"><span class="tag">1.3</span><div class="tile" data-ico="layers"></div>
-      <h3>Windows e Linux</h3>
-      <p>O Liz agora compila para Linux também, e as atualizações podem vir do GitHub (Releases) quando o repositório estiver no ar.</p></article>
-    <article class="fcard rv" style="--d:0s"><span class="tag">1.1</span><div class="tile" data-ico="star"></div>
-      <h3>Sua conta na barra lateral</h3>
-      <p>A foto da sua conta fica no rodapé da barra lateral, como no Zen. Entre uma vez e o Liz salva e sincroniza favoritos, senhas, histórico e abas.</p></article>
-    <article class="fcard rv" style="--d:.08s"><span class="tag">1.1</span><div class="tile" data-ico="spark"></div>
-      <h3>Paleta de comandos</h3>
-      <p>Ctrl+T abre a paleta: pesquise, digite um endereço, pule para uma aba aberta, favorito, histórico ou uma ação do Liz.</p></article>
-    <article class="fcard rv" style="--d:.16s"><span class="tag">1.1</span><div class="tile" data-ico="moon"></div>
-      <h3>Pôr aba em repouso</h3>
-      <p>Passe o mouse numa aba e clique em “−” para liberar a memória dela. Ela volta a carregar quando você clicar nela.</p></article>
-    <article class="fcard rv" style="--d:.24s"><span class="tag">1.1</span><div class="tile" data-ico="box"></div>
-      <h3>Atualizações automáticas</h3>
-      <p>Quando sai uma versão nova, o Liz avisa. Clique em “Reiniciar e atualizar”: ele instala sem mostrar janela e reabre com as mesmas abas.</p></article>
-    <article class="fcard rv" style="--d:0s"><span class="tag">NOVO</span><div class="tile" data-ico="spaces"></div>
-      <h3>Espaços como no Zen</h3>
-      <p>Cada espaço tem suas abas e pastas. Troque pelos quadradinhos no rodapé da barra lateral, com Alt+1…9 ou Ctrl+Alt+← →. Solte uma aba num quadradinho para mudá-la de espaço.</p></article>
-    <article class="fcard rv" style="--d:.08s"><span class="tag">NOVO</span><div class="tile" data-ico="folder"></div>
-      <h3>Pastas que se movem</h3>
-      <p>Arraste as pastas para organizar do seu jeito. Botão direito no nome da pasta: mover para cima ou para baixo, ou para outro espaço.</p></article>
-    <article class="fcard rv" style="--d:.16s"><span class="tag">NOVO</span><div class="tile" data-ico="star"></div>
-      <h3>Essenciais</h3>
-      <p>Discord, GitHub e Google em blocos no topo, iguais em todos os espaços. Botão direito numa aba › Adicionar aos Essenciais.</p></article>
-  </div>
+  <h2 class="sec rv">Todas as versões</h2>
+  <div class="tabs rv" id="tabs"><span class="pill"></span></div>
+  <div class="release" id="release"></div>
 
-  <div class="groups">
-    <section class="group rv" data-fixes>
-      <header><div class="tile" data-ico="check"></div><h3>Igual ao Liz de sempre</h3><small></small></header>
-      <ul>
-        <li>Visual roxo, barra de endereço na barra lateral e conteúdo com cantos arredondados</li>
-        <li>Menu do Liz no cubo, com o <b>ícone do navegador</b>: Cubo, Cubo LGBTQIAPN+, Sapinho, Gatinho e Cachorrinho</li>
-        <li>Esta página, no espaço <b>Novidades</b>, dentro da pasta <b>Liz Browser Updates</b></li>
-      </ul>
-    </section>
-    <section class="group rv" style="--d:.08s">
-      <header><div class="tile" data-ico="window"></div><h3>Também nesta versão</h3><small></small></header>
-      <ul>
-        <li><b>Tela dividida</b>: botão direito numa aba › Dividir, ou Menu do Liz</li>
-        <li><b>Modo compacto</b>: Menu do Liz › Barra lateral</li>
-        <li>Abas paradas são descarregadas para liberar memória</li>
-        <li>Sem telemetria, estudos ou anúncios</li>
-      </ul>
-    </section>
-  </div>
+  <h2 class="sec rv">O que o Liz tem</h2>
+  <div class="feat" id="feat"></div>
 
-  <h2 class="sec-title rv" id="motor">Motor Gecko</h2>
-  <div class="feat">
-    <article class="fcard rv" style="--d:0s"><span class="tag">GECKO</span><div class="tile" data-ico="layers"></div>
-      <h3>Base do Firefox 161</h3>
-      <p>Páginas, vídeos, senhas, downloads, leitor de PDF, tradução local e extensões do Firefox (addons.mozilla.org).</p></article>
-    <article class="fcard rv" style="--d:.08s"><span class="tag">GECKO</span><div class="tile" data-ico="moon"></div>
-      <h3>Menos memória</h3>
-      <p>Menos processos de página, menos páginas antigas guardadas e abas paradas descarregadas depois de 5 minutos quando a memória aperta.</p></article>
-    <article class="fcard rv" style="--d:.16s"><span class="tag">GECKO</span><div class="tile" data-ico="pip"></div>
-      <h3>Picture-in-picture</h3>
-      <p>O botão aparece ao passar o mouse nos vídeos, como no Firefox.</p></article>
-  </div>
-
-  <h2 class="sec-title rv" id="historico">Histórico</h2>
-  <div class="timeline">
-    <div class="tl now rv"><b>Gecko 1.3.5</b><span>agora</span><p>O aviso de versão nova aparece num cartão no canto inferior direito, e as novidades abrem sozinhas depois de atualizar.</p></div>
-    <div class="tl rv"><b>Gecko 1.3.4</b><span>dezembro de 2026</span><p>Introdução na primeira abertura: tema, cor, abas na vertical ou na horizontal e ícone, com o cubo girando como um cubo mágico (menu do cubo › Ver introdução).</p></div>
-    <div class="tl rv"><b>Gecko 1.3.3</b><span>dezembro de 2026</span><p>Ícones do Liz em Configurações › Aparência › Mais ícones, cubo do Liz no lugar das logos do Firefox e barra de abas horizontal numa fileira só.</p></div>
-    <div class="tl rv"><b>Gecko 1.3</b><span>dezembro de 2026</span><p>Windows e Linux, repositório com releases automáticas, espiada com Alt+clique, renomear abas, controle de mídia, atalhos do Zen e correções (o último espaço não some mais, a Biblioteca fecha direito no modo compacto).</p></div>
-    <div class="tl rv"><b>Gecko 1.2</b><span>dezembro de 2026</span><p>Barra lateral no estilo do Zen: menu ⋯, modo compacto, botões copiar endereço e painel do site na barra de endereço, menu do espaço novo e “Limpar” acima de Nova aba.</p></div>
-    <div class="tl rv"><b>Gecko 1.1.7</b><span>dezembro de 2026</span><p>A barra do topo com minimizar, maximizar e fechar fica escondida e aparece suavemente quando o mouse chega ao topo.</p></div>
-    <div class="tl rv"><b>Gecko 1.1.6</b><span>dezembro de 2026</span><p>Botão direito na barra lateral: Nova pasta e Novo espaço. A setinha do espaço esconde e mostra as pastas dele.</p></div>
-    <div class="tl rv"><b>Gecko 1.1.5</b><span>dezembro de 2026</span><p>As atualizações agora limpam o cache de inicialização, para as mudanças aparecerem logo depois de reiniciar.</p></div>
-    <div class="tl rv"><b>Gecko 1.1.4</b><span>dezembro de 2026</span><p>A foto da conta fica no canto superior direito, ao lado dos botões da janela.</p></div>
-    <div class="tl rv"><b>Gecko 1.1.3</b><span>dezembro de 2026</span><p>Minimizar, maximizar e fechar voltaram para o canto superior direito: sempre visíveis ou só ao passar o mouse (Menu do Liz › Barra lateral).</p></div>
-    <div class="tl rv"><b>Gecko 1.1.2</b><span>dezembro de 2026</span><p>O nome das abas em repouso também fica apagado, junto com o ícone.</p></div>
-    <div class="tl rv"><b>Gecko 1.1.1</b><span>dezembro de 2026</span><p>Abas em repouso ficam com o ícone apagado (cinza e mais escuro), com uma transição suave.</p></div>
-    <div class="tl rv"><b>Gecko 1.1</b><span>dezembro de 2026</span><p>Versão principal: conta com foto na barra lateral, paleta de comandos, botão “−” e atualizações automáticas.</p></div>
-    <div class="tl rv"><b>Gecko 1.0</b><span>dezembro de 2026</span><p>Primeira versão do Liz com o motor Gecko: espaços, essenciais, pastas, menu do cubo e visual roxo.</p></div>
-    <div class="tl rv"><b>Liz 0.4.x</b><span>WebView2</span><p>A versão com o motor do Edge fica guardada como projeto separado.</p></div>
-  </div>
-
-  <footer class="rv"><span data-ico="spark" class="fi"></span>Esta página fica no espaço Novidades, na pasta Liz Browser Updates. Para ver de novo: Menu do Liz (cubo) › Novidades desta versão.</footer>
+  <footer class="rv">
+    <span>Esta página fica no espaço Novidades, na pasta Liz Browser Updates (menu do cubo › Novidades desta versão).</span>
+    <button id="replay">Ver a abertura de novo</button>
+    <a href="https://github.com/Cleyder4/liz-browser-gecko/releases" target="_blank">Versões no GitHub</a>
+  </footer>
 </main>
 <script src="chrome://branding/content/liz-notes.js"></script>
 </body>
