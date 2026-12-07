@@ -1,8 +1,25 @@
-# Liz Browser Gecko
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Liz Browser Gecko" width="100%">
+</p>
 
-Navegador baseado no Firefox (motor Gecko), com a barra lateral no estilo do Zen: **espaços**, **Essenciais**, **pastas**, **modo compacto**, **biblioteca**, **espiada (Glance)** e uma **paleta de comandos**. Em português do Brasil, sem telemetria, para **Windows** e **Linux**.
+<p align="center">
+  <a href="../../releases/latest"><img alt="Baixar" src="https://img.shields.io/badge/baixar-Windows%20%7C%20Linux-a855f7?style=for-the-badge"></a>
+  <img alt="Motor" src="https://img.shields.io/badge/motor-Gecko%20161-8f56da?style=for-the-badge">
+  <img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-MPL%202.0-5b21b6?style=for-the-badge">
+  <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-c48cff?style=for-the-badge">
+</p>
 
-> *English summary below.*
+<p align="center">
+  Navegador baseado no Firefox, com a barra lateral no estilo do Zen.<br>
+  Espaços, Essenciais, pastas, espiada, modo compacto e uma caixa de pesquisa para tudo.<br>
+  Em português do Brasil, sem telemetria, para <b>Windows</b> e <b>Linux</b>.
+</p>
+
+<p align="center">
+  <img src="docs/assets/print-principal.png" alt="Liz Browser com a barra lateral, Essenciais, espaço e pastas" width="90%">
+</p>
+
+> *English summary at the bottom.*
 
 ## Baixar
 
@@ -30,6 +47,56 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 - **Repouso**: botão "−" na aba descarrega da memória; abas em repouso ficam apagadas.
 - **Sync de espaços**: espaços, pastas, abas e Essenciais espelhados entre PCs na mesma Conta Firefox (motor próprio `lizspaces`).
 - Tela dividida, abas verticais, tradução local da página, `Ctrl+Tab` na ordem de uso.
+
+## Em imagens
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/print-pesquisa.png" alt="Caixa de pesquisa"></td>
+    <td width="50%"><img src="docs/assets/print-espiada.png" alt="Espiada (Glance)"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Caixa de pesquisa</b> (Ctrl+T ou Nova aba): abas abertas, histórico, favoritos e comandos.</td>
+    <td align="center"><b>Espiada</b> (Alt + clique num link): a página abre num cartão por cima da atual.</td>
+  </tr>
+</table>
+
+## Identidade visual
+
+O Liz é roxo, com um cubo 3×3 como logo. No *Menu do Liz* dá para trocar o ícone do navegador:
+
+<p align="center">
+  <img src="docs/assets/logo-cubo.svg" width="72" alt="Cubo">&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/logo-pride.svg" width="72" alt="Cubo LGBTQIAPN+">&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/icone-frog.svg" width="72" alt="Sapinho">&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/icone-cat.svg" width="72" alt="Gatinho">&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/icone-dog.svg" width="72" alt="Cachorrinho">
+</p>
+<p align="center"><sub>Cubo · Cubo LGBTQIAPN+ · Sapinho · Gatinho · Cachorrinho</sub></p>
+
+| Cor | Hex | Uso |
+|---|---|---|
+| ![](https://img.shields.io/badge/-%20-c48cff?style=flat-square) | `#c48cff` | destaque claro, cubo |
+| ![](https://img.shields.io/badge/-%20-a855f7?style=flat-square) | `#a855f7` | cor do espaço padrão |
+| ![](https://img.shields.io/badge/-%20-8f56da?style=flat-square) | `#8f56da` | cubo, botões |
+| ![](https://img.shields.io/badge/-%20-5b21b6?style=flat-square) | `#5b21b6` | cubo (canto escuro) |
+| ![](https://img.shields.io/badge/-%20-1d1a24?style=flat-square) | `#1d1a24` | fundo da barra lateral |
+
+Os arquivos ficam em [`docs/assets/`](docs/assets) e os ícones do programa em [`branding/liz/`](branding/liz).
+
+## Atalhos
+
+| Atalho | O que faz |
+|---|---|
+| `Ctrl+T` | Caixa de pesquisa (abrir site, pesquisar, ir para aba, rodar comando) |
+| `Alt + clique` num link | Espiada |
+| `Ctrl+Shift+C` / `Ctrl+Alt+Shift+C` | Copiar endereço / copiar como Markdown |
+| `Alt+1…9` | Ir para o espaço 1…9 |
+| `Ctrl+Alt+Q` / `Ctrl+Alt+E` | Espaço anterior / próximo |
+| `Ctrl` + roda do mouse na barra lateral | Trocar de espaço |
+| `Ctrl+Alt+C` | Modo compacto |
+| Clique duplo no nome da aba | Renomear aba |
+| `Esc` | Fechar a espiada ou a caixa de pesquisa |
 
 ## Compilar
 

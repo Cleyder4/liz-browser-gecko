@@ -1,0 +1,11 @@
+name: Ideia
+description: Sugira uma função ou melhoria
+labels: [ideia]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Qual é a ideia?
+      description: Conte o que você quer fazer no Liz e por quê. Se outro navegador já faz, diga qual.
+    validations:
+      required: true

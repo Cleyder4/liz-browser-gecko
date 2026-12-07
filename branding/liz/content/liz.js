@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.1",
+  VERSION: "1.3.2",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -2404,7 +2404,9 @@ Object.assign(LizBrowser, {
         res.push({ icon: "globe", t: q, kind: pal.mode === "new" ? "Abrir" : "Ir", url: this.fixUrl(q) });
       }
       try {
-        let engine = await Services.search.getDefault();
+        // Firefox 161: Services.search saiu; o servico de pesquisa agora e um modulo
+        let { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+        let engine = await SearchService.getDefault();
         res.push({ icon: "search", t: q, u: "pesquisar no " + engine.name, kind: "Pesquisar", url: engine.getSubmission(q).uri.spec });
       } catch (e) {}
     }

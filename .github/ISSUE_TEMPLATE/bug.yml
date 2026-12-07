@@ -1,0 +1,31 @@
+name: Problema
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Liz
+      placeholder: "ex.: 1.3.1 (Menu do Liz › Novidades desta versão)"
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema
+      options: [Windows 11, Windows 10, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu?
+      description: O que você fez, o que esperava e o que aconteceu. Prints ajudam muito.
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console do navegador (opcional)
+      description: Ctrl+Shift+J, linhas que começam com "Liz:".
+      render: text

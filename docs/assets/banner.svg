@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140f1d"/><stop offset="0.55" stop-color="#2a1745"/><stop offset="1" stop-color="#4c1d95"/></linearGradient>
+<radialGradient id="glow" cx="0.2" cy="0.5" r="0.5"><stop offset="0" stop-color="#a855f7" stop-opacity="0.45"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+<rect width="1280" height="360" rx="24" fill="url(#glow)"/>
+<g><rect x="120" y="90" width="54" height="54" rx="11.9" fill="#c48cff"/><rect x="184" y="90" width="54" height="54" rx="11.9" fill="#a971ec"/><rect x="248" y="90" width="54" height="54" rx="11.9" fill="#8f56da"/><rect x="120" y="154" width="54" height="54" rx="11.9" fill="#a971ec"/><rect x="184" y="154" width="54" height="54" rx="11.9" fill="#8f56da"/><rect x="248" y="154" width="54" height="54" rx="11.9" fill="#753bc8"/><rect x="120" y="218" width="54" height="54" rx="11.9" fill="#8f56da"/><rect x="184" y="218" width="54" height="54" rx="11.9" fill="#753bc8"/><rect x="248" y="218" width="54" height="54" rx="11.9" fill="#5b21b6"/></g>
+<text x="370" y="170" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#f5f3ff">Liz Browser</text>
+<text x="372" y="222" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="34" font-weight="500" fill="#c4b5fd">Gecko · Windows e Linux</text>
+<text x="372" y="276" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#a78bfa">Espaços, Essenciais, pastas, espiada e modo compacto — no motor do Firefox.</text>
+</svg>

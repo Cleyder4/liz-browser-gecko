@@ -2,6 +2,9 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.3.2
+- A caixa de pesquisa voltou a mostrar a linha "Pesquisar no Google" (o Firefox 161 mudou o serviço de pesquisa).
+
 ## 1.3.1
 - Dá para fechar a última "Nova aba" de um espaço: o espaço fica vazio (sem abrir o Essencial e sem criar outra aba visível).
 - A lista da pasta fechada (ao passar o mouse) agora aparece com a pesquisa e "há quanto tempo".
