@@ -1500,3 +1500,8 @@ tab.tabbrowser-tab[liz-glance] {
   padding: 10px;
   opacity: 0.6;
 }
+
+/* 1.3.1: aba vazia do espaco sem abas (nao aparece na lista) */
+tab.tabbrowser-tab[liz-empty] {
+  display: none !important;
+}

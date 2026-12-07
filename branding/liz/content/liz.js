@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.0",
+  VERSION: "1.3.1",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -1737,6 +1737,85 @@ Object.assign(LizBrowser, {
 
   // ------------------------------------------------------------------ funcoes do Zen (1.3)
   // Atalhos, espiada (Glance), renomear aba, voltar a aba fixada ao endereco original, controle de midia.
+  // 1.3: a lista que aparece ao passar o mouse numa pasta fechada ganha pesquisa e "ha quanto tempo", como no Zen
+  timeAgo(ms) {
+    if (!ms) {
+      return "";
+    }
+    let rtf = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+    let s = Math.round((ms - Date.now()) / 1000);
+    for (let [unit, n] of [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]]) {
+      if (Math.abs(s) >= n) {
+        return rtf.format(Math.round(s / n), unit);
+      }
+    }
+    return "agora";
+  },
+  initFolderPreview() {
+    // o painel pode ser criado depois da janela: monta a pesquisa na primeira vez que ele abre
+    window.addEventListener("popupshowing", e => {
+      if (e.target.id === "tabgroup-preview-panel") {
+        this.safe("folderPreviewBuild", () => this.buildFolderPreview(e.target));
+        e.target._lizRender?.();
+      }
+    }, true);
+    let panel = document.getElementById("tabgroup-preview-panel");
+    if (panel) {
+      this.buildFolderPreview(panel);
+    }
+  },
+  buildFolderPreview(panel) {
+    if (panel.querySelector("#liz-gp")) {
+      return;
+    }
+    let input = this.el("html:input", { id: "liz-gp-input", spellcheck: "false", autocomplete: "off" });
+    let list = this.el("html:div", { id: "liz-gp-list" });
+    let box = this.el("html:div", { id: "liz-gp" }, this.el("html:div", { id: "liz-gp-head" }, this.el("html:span", { id: "liz-gp-glass" }), input), list);
+    panel.prepend(box);
+    let group = () => panel.anchorNode?.closest?.("tab-group") || null;
+    let rows = [];
+    let open = tab => {
+      panel.hidePopup();
+      gBrowser.selectedTab = tab;
+    };
+    let render = () => {
+      let g = group();
+      if (!g) {
+        return;
+      }
+      input.placeholder = `Pesquisar em ${g.label || "pasta"}…`;
+      let q = input.value.trim().toLowerCase();
+      rows = g.tabs.filter(t => !q || t.label.toLowerCase().includes(q) || this.tabUrl(t).toLowerCase().includes(q));
+      list.replaceChildren(...rows.map(t => {
+        let img = this.el("html:img", { class: "liz-gp-ico", src: t.getAttribute("image") || "page-icon:" + this.tabUrl(t) });
+        img.addEventListener("error", () => (img.src = this.palIcon("globe")), { once: true });
+        let row = this.el("html:div", { class: "liz-gp-row", title: t.label }, img,
+          this.el("html:div", { class: "liz-gp-text" },
+            this.el("html:span", { class: "liz-gp-title", text: t.label }),
+            this.el("html:span", { class: "liz-gp-sub", text: [t.selected ? "aberta agora" : this.timeAgo(t.lastAccessed), g.label].filter(Boolean).join(" • ") })));
+        row.toggleAttribute("selected", t.selected);
+        row.addEventListener("click", () => open(t));
+        return row;
+      }));
+      if (!rows.length) {
+        list.append(this.el("html:div", { class: "liz-gp-empty", text: "Nenhuma aba encontrada" }));
+      }
+    };
+    panel._lizRender = () => {
+      input.value = "";
+      render();
+    };
+    panel.addEventListener("TabGroupPreviewUpdated", render);
+    input.addEventListener("input", render);
+    input.addEventListener("keydown", e => {
+      e.stopPropagation();
+      if (e.key === "Enter" && rows[0]) {
+        open(rows[0]);
+      } else if (e.key === "Escape") {
+        panel.hidePopup();
+      }
+    });
+  },
   // 1.3: o botao "Nova aba" abre a caixa de pesquisa (paleta), como no Zen
   newTabPalette() {
     if (Services.prefs.getBoolPref("liz.palette.newTabButton", true)) {
@@ -1759,11 +1838,26 @@ Object.assign(LizBrowser, {
   // 1.3: fechou a aba ativa e o Firefox pulou para um Essencial: em vez de abrir o site do Essencial,
   // vai para outra aba do espaco ou abre uma aba vazia (o Essencial so abre quando o usuario clica nele)
   initNoEssentialFallback() {
+    // a aba vazia some sozinha: quando navega vira aba normal; quando outra aba e escolhida, e fechada
+    gBrowser.addTabsProgressListener({
+      onLocationChange: (browser, webProgress, request, location) => {
+        let tab = gBrowser.getTabForBrowser(browser);
+        if (tab?.hasAttribute("liz-empty") && webProgress?.isTopLevel && location && location.spec !== "about:blank") {
+          tab.removeAttribute("liz-empty");
+        }
+      },
+    });
+    gBrowser.tabContainer.addEventListener("TabSelect", e => {
+      let prev = e.detail?.previousTab;
+      if (prev?.hasAttribute("liz-empty") && !prev.closing && !gBrowser.selectedTab.pinned) {
+        setTimeout(() => !prev.closing && prev.isConnected && gBrowser.removeTab(prev, { animate: false }), 0);
+      }
+    });
     // o Firefox troca a aba selecionada antes de marcar a antiga como "fechando": confere logo depois
     gBrowser.tabContainer.addEventListener("TabSelect", e => {
       let prev = e.detail?.previousTab;
       let sel = gBrowser.selectedTab;
-      if (!prev || prev.pinned || prev.hasAttribute("liz-glance") || !sel.pinned || sel === prev.owner) {
+      if (!prev || prev.pinned || prev.hasAttribute("liz-glance") || prev.hasAttribute("liz-empty") || !sel.pinned || sel === prev.owner) {
         return;
       }
       let space = prev.getAttribute("liz-space") || this.activeSpaceId;
@@ -1772,12 +1866,14 @@ Object.assign(LizBrowser, {
           return;
         }
         let rest = gBrowser.tabs
-          .filter(t => !t.pinned && !t.closing && t !== prev && !t.hidden && !t.group?.collapsed && !t.hasAttribute("liz-glance") && this.spaceOf(t) === space)
+          .filter(t => !t.pinned && !t.closing && t !== prev && !t.hidden && !t.hasAttribute("liz-empty") && !t.group?.collapsed && !t.hasAttribute("liz-glance") && this.spaceOf(t) === space)
           .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
         if (rest[0]) {
           gBrowser.selectedTab = rest[0];
         } else {
-          let nt = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false });
+          // espaco vazio: uma aba em branco que nao aparece na lista (fechar "Nova aba" nao cria outra visivel)
+          let nt = gBrowser.addTrustedTab("about:blank", { inBackground: false });
+          nt.setAttribute("liz-empty", "true");
           this.setSpace(nt, space);
         }
       }, 0);
@@ -2450,7 +2546,7 @@ Object.assign(LizBrowser, {
     });
     let used = new Set();
     gBrowser.tabs.forEach((t, i) => {
-      if (t.closing || t.getAttribute("liz-notes") || t.hasAttribute("liz-glance")) {
+      if (t.closing || t.getAttribute("liz-notes") || t.hasAttribute("liz-glance") || t.hasAttribute("liz-empty")) {
         return;
       }
       let g = t.group;
