@@ -48,6 +48,24 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 - **Sync de espaços**: espaços, pastas, abas e Essenciais espelhados entre PCs na mesma Conta Firefox (motor próprio `lizspaces`).
 - Tela dividida, abas verticais, tradução local da página, `Ctrl+Tab` na ordem de uso.
 
+## Desempenho
+
+O Liz usa o mesmo motor do Zen (Gecko, do Firefox), mas vem mais enxuto. Medido no mesmo PC, cada navegador num perfil novo, com as mesmas páginas (média de 2 rodadas):
+
+| | Liz Gecko 1.3.2 | Zen 1.25.1b | Diferença |
+|---|---|---|---|
+| 1 aba | **~775 MB** · 10–12 processos | ~1.375 MB · 15 processos | **−44%** |
+| 5 abas | **~1.385 MB** · 15 processos | ~2.275 MB · 25 processos | **−39%** |
+
+O que deixa o Liz mais leve:
+
+- no máximo 6 processos de página (`dom.ipc.processCount`);
+- sem telemetria, sem IA local do Firefox e sem Pocket;
+- menos páginas antigas guardadas na memória (`browser.sessionhistory.max_total_viewers = 2`);
+- abas paradas descarregadas quando a memória aperta, e o botão "−" para pôr uma aba em repouso na hora.
+
+O motor do Firefox já tem partes centrais em Rust (Stylo para o CSS, WebRender para desenhar a tela). O que mais pesa são as páginas abertas, não a casca do navegador: uma versão anterior do Liz feita em Rust sobre o WebView2 gastou praticamente o mesmo com 5 abas (~1,4 GB). Detalhes e método em [`docs/memoria.md`](docs/memoria.md); para repetir a medida, rode `scripts/local/comparar-zen.ps1`.
+
 ## Em imagens
 
 <table>
@@ -157,5 +175,6 @@ Código sob a [Mozilla Public License 2.0](LICENSE), como o Firefox. O Liz não 
 - **Download**: see Releases (Windows x64 installer, Linux x86_64 tarball with `install.sh`).
 - **Build**: `scripts/fetch-source.py` → `scripts/apply.py` → `./mach build` (see above). Windows builds run inside MozillaBuild.
 - **Release**: bump `VERSION` in `liz.js`, push a `vX.Y.Z` tag; GitHub Actions builds both platforms and publishes the release. Installed copies auto-detect it.
+- **Performance**: same engine as Zen, but ~40% less RAM with the same pages (775 MB vs 1,375 MB with 1 tab; 1,385 MB vs 2,275 MB with 5 tabs). See `docs/memoria.md`.
 - **Code**: the whole UI lives in `branding/liz/content/liz.js` + `liz.css`; Firefox's C++/Rust code is untouched.
 - **License**: MPL-2.0.

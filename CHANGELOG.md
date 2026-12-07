@@ -3,6 +3,8 @@
 O texto de cada seção vira a descrição da Release no GitHub.
 
 ## 1.3.2
+- O atualizador já vem apontando para as Releases deste repositório.
+- Comparação de memória com o Zen no README e em `docs/memoria.md` (~40% menos RAM com as mesmas páginas).
 - A caixa de pesquisa voltou a mostrar a linha "Pesquisar no Google" (o Firefox 161 mudou o serviço de pesquisa).
 
 ## 1.3.1
