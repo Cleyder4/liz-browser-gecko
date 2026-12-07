@@ -1,0 +1,35 @@
+# mozconfig do Liz (fork do Firefox). Copiado para a raiz do codigo do Firefox pelo scripts/preparar.sh.
+
+ac_add_options --enable-application=browser
+ac_add_options --target=x86_64-pc-windows-msvc
+
+# Marca
+ac_add_options --with-app-name=liz
+ac_add_options --with-app-basename=Liz
+export MOZ_APP_BASENAME=Liz
+export MOZ_APP_DISPLAYNAME=Liz
+ac_add_options --with-branding=browser/branding/liz
+export MOZ_BRANDING_DIRECTORY=browser/branding/liz
+export MOZ_OFFICIAL_BRANDING_DIRECTORY=browser/branding/liz
+ac_add_options --with-distribution-id=app.liz-browser
+
+# Versao otimizada, sem o que so serve para os testes da Mozilla
+ac_add_options --enable-optimize
+ac_add_options --enable-release
+ac_add_options --disable-debug
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-tests
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-maintenance-service
+ac_add_options --disable-default-browser-agent
+ac_add_options --disable-geckodriver
+ac_add_options --enable-rust-simd
+ac_add_options --enable-eme=widevine,wmfcdm
+
+# Traducao para portugues do Brasil (pasta com o pt-BR do firefox-l10n)
+ac_add_options --with-l10n-base=C:/mozilla-source/l10n
+
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-liz
+# 16 GB de RAM: limita os processos paralelos para nao faltar memoria
+mk_add_options MOZ_PARALLEL_BUILD=8

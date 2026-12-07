@@ -1,0 +1,32 @@
+# Verificacao rapida em todo pull request: sintaxe dos scripts do Liz e do apply.py.
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaxe do JavaScript
+        run: |
+          cd branding/liz/content
+          node --check liz.js
+          node --check liz-notes.js
+          cp LizSync.sys.mjs "$RUNNER_TEMP/LizSync.mjs" && node --check "$RUNNER_TEMP/LizSync.mjs"
+      - name: Sintaxe dos scripts Python e shell
+        run: |
+          python3 -m py_compile scripts/apply.py scripts/fetch-source.py
+          sh -n scripts/package-linux.sh packaging/linux/install.sh
+      - name: Versao no liz.js
+        run: |
+          grep -Eq 'VERSION: "[0-9]+\.[0-9]+\.[0-9]+"' branding/liz/content/liz.js

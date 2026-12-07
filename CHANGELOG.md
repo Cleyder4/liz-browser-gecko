@@ -1,0 +1,52 @@
+# Histórico de versões
+
+O texto de cada seção vira a descrição da Release no GitHub.
+
+## 1.3.0
+
+**Novo**
+- Versão para **Linux** (x86_64), além do Windows. Pacote `.tar.xz` com `install.sh` (instala para o usuário, sem sudo).
+- Repositório pronto para a comunidade: `scripts/fetch-source.py`, `scripts/apply.py`, `mozconfigs/` e GitHub Actions que compila Windows e Linux e publica a Release ao criar uma tag `vX.Y.Z`.
+- Atualizador procura versões novas também nas Releases do GitHub (`liz.update.repo`); no Linux atualiza a instalação do usuário.
+- **Espiada (Glance)**: Alt+clique num link abre a página num cartão por cima da atual (Esc fecha, botões para abrir como aba ou dividir a tela).
+- **Renomear aba**: clique duplo no nome ou botão direito › Renomear aba. O nome fica salvo na sessão.
+- **Voltar ao endereço fixado** nos Essenciais.
+- **Controle de mídia** no pé da barra lateral quando outra aba está tocando.
+- Atalhos do Zen: Ctrl+Shift+C (copiar endereço), Ctrl+Alt+Shift+C (copiar como Markdown), Ctrl+Alt+Q/E (espaço anterior/próximo), Ctrl+Alt+C (modo compacto), Ctrl+roda do mouse na barra lateral troca de espaço.
+- Ctrl+Tab na ordem de uso das abas.
+
+**Correções**
+- Não dá mais para excluir o último espaço normal (antes sobrava só o "Novidades"); se isso já aconteceu, o Liz recria o espaço "Espaço".
+- O Sync não apaga mais o último espaço normal.
+- O espaço "Novidades" é encontrado pelo id, mesmo se for renomeado.
+- No modo compacto, a barra lateral some direito depois de fechar a Biblioteca.
+- Só a primeira janela procura atualizações (sem avisos repetidos com várias janelas).
+- Página de novidades com HTML corrigido.
+
+## 1.2.6
+- Modo compacto: a barra lateral não some antes de dar tempo de clicar.
+
+## 1.2.5
+- Rodapé igual ao do Zen: Biblioteca e "+" (Nova aba, Nova pasta, Novo espaço). Ferramentas e pontos de espaço foram para dentro da Biblioteca.
+
+## 1.2.4
+- Biblioteca: mídia, downloads, favoritos, espaços e histórico.
+
+## 1.2.3
+- Arrastar pasta não fica mais flutuando longe do mouse.
+- Botão de modo compacto: clique para fixar, clique de novo para esconder e mostrar ao passar o mouse.
+
+## 1.2.2
+- A faixa do topo não cobre mais a barra lateral. Extensões dentro do painel do site.
+
+## 1.2.1
+- Dá para expandir de novo a barra compacta. Sem a foto da conta no topo.
+
+## 1.2.0
+- Barra lateral no estilo do Zen: menu ⋯, modo compacto, navegação, copiar endereço e painel do site, menu do espaço e "Limpar".
+
+## 1.1
+- Conta na barra lateral, paleta de comandos (Ctrl+T), botão "−" (repouso), atualizador automático e Sync de espaços.
+
+## 1.0
+- Primeira versão com o motor Gecko: espaços, Essenciais, pastas, menu do cubo e visual roxo.

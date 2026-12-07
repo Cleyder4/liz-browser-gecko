@@ -1,0 +1,14 @@
+# instaladores e pacotes gerados
+dist/
+*.exe
+*.tar.xz
+*.tar.bz2
+# codigo do Firefox baixado pelo fetch-source.py (fica fora do repositorio)
+/b/
+/build/
+# lixo
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
