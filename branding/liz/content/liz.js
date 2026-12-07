@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.4",
+  VERSION: "1.3.5",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -365,6 +365,11 @@ var LizBrowser = {
     let seen = Services.prefs.getStringPref("liz.updates.version", "");
     if (!open && seen === this.VERSION) {
       return;
+    }
+    // acabou de atualizar (ja tinha outra versao): abre as novidades, como no Zen.
+    // Numa instalacao nova quem aparece e a introducao.
+    if (seen && seen !== this.VERSION) {
+      open = true;
     }
     Services.prefs.setStringPref("liz.updates.version", this.VERSION);
     let list = this.spaces;
@@ -2907,25 +2912,50 @@ Object.assign(LizBrowser, {
       this.toast(`Você já está na versão mais recente (${this.VERSION})`);
     }
   },
+  // avisos no canto inferior direito (cartao flutuante), em vez da barra em cima da pagina
+  cornerCard({ id, title, text, buttons = [], timeout = 0, logo = false }) {
+    let stack = document.getElementById("liz-corner");
+    if (!stack) {
+      stack = this.el("html:div", { id: "liz-corner" });
+      (document.body || document.documentElement).append(stack);
+    }
+    if (id) {
+      stack.querySelector(`[cardid="${id}"]`)?.remove();
+    }
+    let card = this.el("html:div", { class: "liz-card", cardid: id || undefined });
+    let close = () => {
+      card.setAttribute("closing", "true");
+      setTimeout(() => card.remove(), 200);
+    };
+    card.append(
+      ...(logo ? [this.el("html:img", { class: "logo", src: this.logoUrl(Services.prefs.getStringPref("liz.ui.logo", "cube")) })] : []),
+      this.el("html:div", { class: "body" },
+        title ? this.el("html:b", { text: title }) : null,
+        text ? this.el("html:span", { text }) : null,
+        buttons.length ? this.el("html:div", { class: "btns" }, ...buttons.map(([label, fn, primary]) =>
+          this.el("html:button", { class: primary ? "primary" : "", text: label, onclick: () => { if (fn() !== false) close(); } }))) : null),
+      this.el("html:button", { class: "x", title: "Fechar", text: "×", onclick: close }));
+    stack.append(card);
+    if (timeout) {
+      setTimeout(close, timeout);
+    }
+    return card;
+  },
   toast(text) {
-    gNotificationBox.appendNotification("liz-toast-" + Date.now(), { label: text, priority: gNotificationBox.PRIORITY_INFO_LOW }, []).then?.(n => setTimeout(() => n?.close?.(), 5000));
+    this.cornerCard({ text, timeout: 5000 });
   },
   async showUpdateBar(info) {
-    if (gNotificationBox.getNotificationWithValue("liz-update")) {
+    if (document.querySelector('#liz-corner [cardid="liz-update"]')) {
       return;
     }
     let buttons = [];
     if (info.setup || info.url) {
-      buttons.push({ label: "Reiniciar e atualizar", accessKey: "R", callback: () => { this.applyUpdate(info); return true; } });
+      buttons.push(["Reiniciar e atualizar", () => this.applyUpdate(info), true]);
     }
     if (info.page) {
-      buttons.push({ label: "Ver novidades", accessKey: "V", callback: () => { openTrustedLinkIn(info.page, "tab"); return true; } });
+      buttons.push(["Ver novidades", () => openTrustedLinkIn(info.page, "tab")]);
     }
-    await gNotificationBox.appendNotification(
-      "liz-update",
-      { label: `Nova versão do Liz Browser Gecko: ${info.ver}`, priority: gNotificationBox.PRIORITY_INFO_HIGH },
-      buttons
-    );
+    this.cornerCard({ id: "liz-update", logo: true, title: `Liz Browser ${info.ver} disponível`, text: "Uma nova versão do Liz está pronta para instalar.", buttons });
   },
   async downloadTo(url, file) {
     let r = await fetch(url, { credentials: "omit" });

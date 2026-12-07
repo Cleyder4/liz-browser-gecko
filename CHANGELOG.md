@@ -2,6 +2,10 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.3.5
+- O aviso de versão nova aparece num cartão no canto inferior direito (com "Reiniciar e atualizar" e "Ver novidades"), em vez da barra em cima da página.
+- Depois de atualizar, a aba de novidades abre sozinha.
+
 ## 1.3.4
 - Introdução na primeira abertura, igual à do Liz original: boas-vindas com o cubo girando como um cubo mágico, depois tema (escuro, claro ou automático), cor, abas na vertical ou na horizontal e ícone do navegador. Dá para ver de novo no menu do cubo › Ver introdução.
 
