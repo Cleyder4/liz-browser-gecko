@@ -9,6 +9,7 @@
 <meta property="og:title" content="Liz Browser">
 <meta property="og:description" content="Coloque suas abas no lugar. Navegador baseado no Firefox, no estilo do Zen, para Windows e Linux.">
 <meta name="theme-color" content="#12062b">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='1' y='1' width='8' height='8' rx='2' fill='%23c48cff'/%3E%3Crect x='11' y='1' width='8' height='8' rx='2' fill='%23a971ec'/%3E%3Crect x='21' y='1' width='8' height='8' rx='2' fill='%238f56da'/%3E%3Crect x='1' y='11' width='8' height='8' rx='2' fill='%23a971ec'/%3E%3Crect x='11' y='11' width='8' height='8' rx='2' fill='%238f56da'/%3E%3Crect x='21' y='11' width='8' height='8' rx='2' fill='%23753bc8'/%3E%3Crect x='1' y='21' width='8' height='8' rx='2' fill='%238f56da'/%3E%3Crect x='11' y='21' width='8' height='8' rx='2' fill='%23753bc8'/%3E%3Crect x='21' y='21' width='8' height='8' rx='2' fill='%235b21b6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,8 +21,8 @@
    COLOUR and TYPE: night violet #12062b, logo purples #c48cff to #5b21b6, sticker accents mint/pink/yellow/blue/orange; Outfit, Silkscreen for tiny pixel labels
    LAYOUT: floating glass pill nav, pinned hero story (3 beats), six-face feature grid, window mock, news, open source, final CTA */
 :root{color-scheme:light dark;
- --bg:light-dark(#f8f4ff,#12062b);--ink:light-dark(#1c1030,#f3ecff);--mute:light-dark(#5d5175,#b8a9d6);
- --card:light-dark(#ffffff,#1c0d3d);--line:light-dark(#e6dcf7,#2f1c58);
+ --bg:#f8f4ff;--ink:#1c1030;--mute:#5d5175;
+ --card:#ffffff;--line:#e6dcf7;
  --night:#12062b;--l1:#c48cff;--l2:#a971ec;--l3:#8f56da;--l4:#753bc8;--l5:#5b21b6;
  --mint:#c48cff;--pink:#ff6fa8;--yel:#ffd24a;--blue:#58c4ff;--ora:#ff9f5a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -322,10 +323,10 @@ h3{font-size:20px;font-weight:600}
 .saving{font-size:14px;font-weight:600;background:#c48cff;color:#1d0838;border-radius:99px;padding:2px 10px}
 .mb{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
 .mb .lbl{color:var(--mute);font-size:15px}.mb b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
-.trk{height:16px;border-radius:6px;background:light-dark(#f0e8fb,#2a1850)}
+.trk{height:16px;border-radius:6px;background:#f0e8fb}
 .trk i{display:block;height:100%;width:0;border-radius:6px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 .in .trk i{width:var(--w)}
-.trk i.liz{background:linear-gradient(90deg,var(--l1),var(--l4))}.trk i.zen{background:light-dark(#b9b0c9,#5d5175)}
+.trk i.liz{background:linear-gradient(90deg,var(--l1),var(--l4))}.trk i.zen{background:#b9b0c9}
 .pcap{margin:10px 0 0;color:var(--mute);font-size:14px}
 .keys{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:36px;color:#c9b8ec;font-size:15px}
 .keys span{display:flex;gap:8px;align-items:center;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:99px;padding:6px 14px 6px 6px}
