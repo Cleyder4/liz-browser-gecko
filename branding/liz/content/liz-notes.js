@@ -4,6 +4,16 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.3.7', date: 'dezembro de 2026',
+    summary: 'Cinza e Preto entre as cores do Liz, que agora também podem ser escolhidas nas Configurações.',
+    new: [
+      '<b>Cores Cinza e Preto</b> na introdução e no menu do espaço (o cinza azulado de antes virou Prata)',
+      '<b>Cor do Liz em Configurações › Aparência</b>: a cor escolhida pinta todos os espaços',
+    ],
+    better: [],
+    fix: [],
+  },
+  {
     v: '1.3.6', date: 'dezembro de 2026',
     summary: 'Esta página foi refeita: abertura animada depois de atualizar, demonstrações vivas de cada novidade e o histórico organizado por versão.',
     new: [
@@ -98,7 +108,8 @@ const RELEASES = [
 
 // destaques com demonstracao (demo: corner, notes, intro, icons, nofox, horiz, page, ou px:<icone>)
 const SPOT = [
-  { v: '1.3.6', demo: 'page', big: true, title: 'Novidades com cara nova', text: 'Depois de atualizar, o cubo se monta e mostra a versão nova. Aqui embaixo, cada novidade ganhou uma demonstração animada.' },
+  { v: '1.3.7', demo: 'colors', title: 'Cinza e Preto', text: 'Duas cores novas para o Liz, na introdução, no menu do espaço e em Configurações › Aparência › Cor do Liz.' },
+  { v: '1.3.6', demo: 'page', title: 'Novidades com cara nova', text: 'Depois de atualizar, o cubo se monta e mostra a versão nova. Aqui embaixo, cada novidade ganhou uma demonstração animada.' },
   { v: '1.3.5', demo: 'corner', title: 'Aviso no canto', text: 'Versão nova? Um cartão aparece no canto inferior direito. Um clique em “Reiniciar e atualizar” e pronto.' },
   { v: '1.3.5', demo: 'notes', title: 'Novidades abrem sozinhas', text: 'Quando o Liz reinicia numa versão nova, esta página abre no espaço Novidades.' },
   { v: '1.3.4', demo: 'intro', title: 'Introdução', text: 'Tema, cor, abas na vertical ou horizontal e ícone, logo na primeira abertura. Menu do cubo › Ver introdução.' },
@@ -261,6 +272,7 @@ function demo(kind) {
     case 'intro': return '<div class="d-intro"><div class="bigcube" data-cube="intro"></div><div class="steps">' + [0, 1, 2, 3, 4].map((k) => `<i style="--d:${k * .35}s"></i>`).join('') + '</div></div>';
     case 'icons': return '<div class="d-icons">' + ['pride', 'frog', 'cat', 'dog'].map((k, n) => `<div class="ic" style="--d:${n * .18}s">${k === 'pride' ? '<div class="bigcube" data-cube="pride" style="width:40px;height:40px"></div>' : pxSvg(PETS[k][1], PETS[k][0])}</div>`).join('') + '</div>';
     case 'nofox': return '<div class="d-nofox"><div class="fox"></div><div class="cube9">' + CUBE.map((c, k) => `<i style="background:${c};--d:${(k % 3 + Math.floor(k / 3)) * .05}s"></i>`).join('') + '</div></div>';
+    case 'colors': return '<div class="d-colors">' + ['#a855f7', '#ec4899', '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#14b8a6', '#94a3b8', '#71717a', '#0a0a0a'].map((c, k) => `<i class="${k > 7 ? 'new' : ''}" style="background:${c};--d:${k * .08}s"></i>`).join('') + '</div>';
     case 'page': return '<div class="d-page">' + [70, 120, 90, 150, 60, 130, 100, 80].map((v, k) => `<b style="--h:${v}px;--d:${k * .12}s"></b>`).join('') + '</div>';
     default: return `<div class="d-px">${pxSvg(PX[kind.slice(3)] || PX.spark)}</div>`;
   }

@@ -126,6 +126,89 @@ def apply_icons(src, l10n_base):
         print(f"   alterado: {ftl}")
 
 
+# Cor do Liz em Configuracoes > Aparencia (as mesmas do SPACE_COLORS do liz.js). Grava liz.ui.color,
+# que o liz.js aplica em todos os espacos.
+LIZ_COLORS = [
+    ("#a855f7", "Purple", "Roxo"), ("#ec4899", "Pink", "Rosa"), ("#3b82f6", "Blue", "Azul"),
+    ("#22c55e", "Green", "Verde"), ("#f59e0b", "Yellow", "Amarelo"), ("#ef4444", "Red", "Vermelho"),
+    ("#14b8a6", "Teal", "Turquesa"), ("#94a3b8", "Silver", "Prata"), ("#71717a", "Gray", "Cinza"),
+    ("#0a0a0a", "Black", "Preto"),
+]
+
+
+def dark(c):
+    """A cor misturada com o fundo escuro do Liz (45%), igual ao degrade da introducao."""
+    a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    b = (0x12, 0x0f, 0x18)
+    return "#" + "".join(f"{round(x * .45 + y * .55):02x}" for x, y in zip(a, b))
+
+
+def apply_color_setting(src, l10n_base):
+    prefs_dir = os.path.join(src, "browser", "components", "preferences")
+    edit_once(
+        os.path.join(prefs_dir, "preferences.js"),
+        '"lizColor",',
+        '    groupIds: [\n      "appearance",\n      "browserTheme",',
+        '    groupIds: [\n      "appearance",\n      "lizColor",\n      "browserTheme",',
+    )
+    mjs = os.path.join(prefs_dir, "config", "appearance.mjs")
+    options = ",\n".join(
+        f'      {{ value: "{c}", l10nId: "liz-color-{en.lower()}", controlAttrs: {{ imagesrc: lizSwatch("{c}", "{dark(c)}") }} }}'
+        for c, en, _ in LIZ_COLORS)
+    setting = (
+        "// liz-color: cor do Liz (espacos, aba ativa e detalhes)\n"
+        "function lizSwatch(c, d) {\n"
+        "  let svg = `<svg xmlns='http://www.w3.org/2000/svg' width='72' height='44'><defs><linearGradient id='g' x2='1' y2='1'>"
+        "<stop offset='0' stop-color='${c}'/><stop offset='1' stop-color='${d}'/></linearGradient></defs>"
+        "<rect x='.5' y='.5' width='71' height='43' rx='10' fill='url(%23g)' stroke='%23ffffff' stroke-opacity='.18'/></svg>`;\n"
+        "  return \"data:image/svg+xml,\" + svg.replace(/#/g, \"%23\");\n"
+        "}\n"
+        'Preferences.addAll([{ id: "liz.ui.color", type: "string" }]);\n'
+        "Preferences.addSetting({\n"
+        '  id: "liz-color-chooser",\n'
+        '  pref: "liz.ui.color",\n'
+        '  get: val => val || "#a855f7",\n'
+        "  set: val => val,\n"
+        "});\n\n"
+    )
+    group = (
+        "  lizColor: {\n"
+        '    l10nId: "liz-color-group",\n'
+        '    iconSrc: "chrome://global/skin/icons/highlights.svg",\n'
+        "    headingLevel: 2,\n"
+        "    items: [\n"
+        "      {\n"
+        '        id: "liz-color-chooser",\n'
+        '        control: "moz-visual-picker",\n'
+        "        options: [\n" + options + ",\n        ],\n"
+        "      },\n"
+        "    ],\n"
+        "  },\n"
+    )
+    edit_once(mjs, "liz-color", "SettingGroupManager.registerGroups({\n",
+              setting + "SettingGroupManager.registerGroups({\n" + group)
+
+    ftls = [(os.path.join(src, "browser", "locales", "en-US", "browser", "preferences", "browserIcon.ftl"), 1,
+             "Liz color", "Paints the window, the active tab and the details of every space.")]
+    if l10n_base:
+        ftls.append((os.path.join(l10n_base, "pt-BR", "browser", "browser", "preferences", "browserIcon.ftl"), 2,
+                     "Cor do Liz", "Pinta a janela, a aba ativa e os detalhes de todos os espaços."))
+    for ftl, col, title, desc in ftls:
+        if not os.path.exists(ftl):
+            print(f"   (sem {ftl})")
+            continue
+        text = read(ftl)
+        if "liz-color-group" in text:
+            print(f"   ja aplicado: {ftl}")
+            continue
+        nl = "\r\n" if "\r\n" in text else "\n"
+        add = ["", "## Cor do Liz", "", "liz-color-group =", f"    .label = {title}", f"    .description = {desc}"]
+        for c in LIZ_COLORS:
+            add += [f"liz-color-{c[1].lower()} =", f"    .label = {c[col]}"]
+        write(ftl, text.rstrip() + nl + nl.join(add) + nl)
+        print(f"   alterado: {ftl}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", required=True, help="pasta do codigo do Firefox")
@@ -188,6 +271,7 @@ def main():
 
     print("== 4/5 Icones do Liz (Mais icones) e cubo do Liz no lugar das logos do Firefox")
     apply_icons(src, a.l10n_base)
+    apply_color_setting(src, a.l10n_base)
     over = os.path.join(ROOT, "overlay")
     n = 0
     for base, _, files in os.walk(over):

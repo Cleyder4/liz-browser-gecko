@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.6",
+  VERSION: "1.3.7",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -32,7 +32,7 @@ var LizBrowser = {
   DEFAULT_SPACES: [
     { id: "espaco", name: "Espaço", color: "#a855f7" },
   ],
-  SPACE_COLORS: ["#a855f7", "#ec4899", "#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#14b8a6", "#94a3b8"],
+  SPACE_COLORS: ["#a855f7", "#ec4899", "#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#14b8a6", "#94a3b8", "#71717a", "#0a0a0a"],
   CUBE: ["#c48cff", "#a971ec", "#8f56da", "#a971ec", "#8f56da", "#753bc8", "#8f56da", "#753bc8", "#5b21b6"],
   PRIDE: ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24408e", "#732982", "#5bcefa", "#f5a9b8", "#ffffff"],
   ICONS: {
@@ -618,7 +618,7 @@ var LizBrowser = {
         ...this.spaceItemAttrs({ color: c }),
         type: "radio",
         checked: c === s.color,
-        label: { "#a855f7": "Roxo", "#ec4899": "Rosa", "#3b82f6": "Azul", "#22c55e": "Verde", "#f59e0b": "Amarelo", "#ef4444": "Vermelho", "#14b8a6": "Turquesa", "#94a3b8": "Cinza" }[c],
+        label: { "#a855f7": "Roxo", "#ec4899": "Rosa", "#3b82f6": "Azul", "#22c55e": "Verde", "#f59e0b": "Amarelo", "#ef4444": "Vermelho", "#14b8a6": "Turquesa", "#94a3b8": "Prata", "#71717a": "Cinza", "#0a0a0a": "Preto" }[c],
       });
     }
     this.menuItem(p, "Tema…", () => BrowserAddonUI.openAddonsMgr("addons://list/theme"));
@@ -1619,6 +1619,15 @@ var LizBrowser = {
       if ((key === "cube" || this.ICONS[key] || key === "pride") && Services.prefs.getStringPref("liz.ui.logo", "cube") !== key) {
         Services.prefs.setStringPref("liz.ui.logo", key);
       }
+    } else if (data === "liz.ui.color") {
+      // escolhida em Configuracoes > Aparencia > Cor do Liz (ou na introducao): pinta todos os espacos
+      let c = Services.prefs.getStringPref(data, "");
+      let list = this.spaces;
+      if (c && list.some(s => s.color !== c)) {
+        list.forEach(s => (s.color = c));
+        this.spaces = list;
+      }
+      this.renderSpaceUI();
     } else if (data === "liz.spaces") {
       this.renderSpaceUI();
     } else if (data === "liz.windowControls") {
@@ -1667,11 +1676,11 @@ var LizBrowser = {
     window.addEventListener("keydown", this, true);
     window.addEventListener("contextmenu", this, true);
     this.safe("tools", () => this.initTools());
-    for (let p of ["liz.ui.logo", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls", "browser.shell.customIcon.id"]) {
+    for (let p of ["liz.ui.logo", "liz.ui.color", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls", "browser.shell.customIcon.id"]) {
       Services.prefs.addObserver(p, this);
     }
     window.addEventListener("unload", () => {
-      for (let p of ["liz.ui.logo", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls", "browser.shell.customIcon.id"]) {
+      for (let p of ["liz.ui.logo", "liz.ui.color", "liz.spaces", "liz.urlbar.inSidebar", "sidebar.verticalTabs", "liz.windowControls", "browser.shell.customIcon.id"]) {
         Services.prefs.removeObserver(p, this);
       }
     }, { once: true });
@@ -1702,6 +1711,7 @@ var LizBrowser = {
       this.safe("intro", () => this.maybeIntro());
     }
     this.safe("sync", () => this.initSync());
+    this.safe("autoUnload", () => this.startAutoUnload());
     this._ready = true;
   },
 };
@@ -1767,6 +1777,31 @@ Object.assign(LizBrowser, {
       this.unloadTab(tab);
     });
     close.before(b);
+  },
+  // abas paradas ha um tempo vao para o repouso sozinhas (como no Zen), para liberar memoria.
+  // liz.tabs.autoUnloadMinutes: minutos sem usar a aba (0 desliga). Ficam de fora a aba na tela,
+  // as fixadas/Essenciais (Discord avisa de mensagens), as que tocam som ou usam camera/microfone
+  // e as que pedem para nao sair (formulario sem salvar).
+  startAutoUnload() {
+    let tick = () => {
+      let min = Services.prefs.getIntPref("liz.tabs.autoUnloadMinutes", 15);
+      if (min <= 0 || window.closed) {
+        return;
+      }
+      let limit = Date.now() - min * 60000;
+      for (let t of gBrowser.tabs) {
+        if (t.selected || t.pinned || t.closing || t.hasAttribute("pending") || t.hasAttribute("visuallyselected") ||
+            t.hasAttribute("soundplaying") || t.hasAttribute("pictureinpicture") || t.hasAttribute("liz-glance") ||
+            t._sharingState?.webRTC || !t.linkedPanel || (t.lastAccessed || Date.now()) > limit) {
+          continue;
+        }
+        try {
+          gBrowser.discardBrowser(t);
+        } catch (e) {}
+      }
+    };
+    let timer = setInterval(tick, 60000);
+    window.addEventListener("unload", () => clearInterval(timer), { once: true });
   },
   unloadTab(tab) {
     if (tab.hasAttribute("pending") || tab.pinned) {
@@ -3267,6 +3302,7 @@ Object.assign(LizBrowser, {
           this.el("html:div", { class: "swatches" }, ...this.SPACE_COLORS.map(c => this.el("html:button", {
             class: "swatch", sel: c.toLowerCase() === cur ? "true" : undefined, style: `background: linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 45%, #120f18))`,
             onclick: () => {
+              Services.prefs.setStringPref("liz.ui.color", c);
               for (let s of this.spaces) {
                 this.setSpaceColor(s.id, c);
               }

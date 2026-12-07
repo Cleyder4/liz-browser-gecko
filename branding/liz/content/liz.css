@@ -1604,7 +1604,7 @@ tab.tabbrowser-tab[liz-empty] {
 .liz-mock[theme="light"] { background: #ecebf1; color: #1d1a24; }
 .liz-mock[theme="light"] .pg { background: #fff; }
 #liz-intro .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-#liz-intro .swatch { appearance: none; border: none; cursor: pointer; height: 54px; border-radius: 12px; transition: transform .12s; }
+#liz-intro .swatch { appearance: none; border: none; cursor: pointer; height: 54px; border-radius: 12px; transition: transform .12s; box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, .1), rgba(255, 255, 255, .14)); }
 #liz-intro .swatch:hover { transform: translateY(-2px); }
 #liz-intro .swatch[sel] { box-shadow: 0 0 0 2px light-dark(#1d1a24, #ffffff); }
 #liz-intro .foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }

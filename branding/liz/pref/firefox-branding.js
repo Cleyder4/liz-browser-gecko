@@ -30,15 +30,19 @@ pref("browser.startup.page", 3);                 // reabrir as abas da ultima ve
 pref("toolkit.legacyUserProfileCustomizations.stylesheets", true); // permite userChrome.css (temas)
 pref("svg.context-properties.content.enabled", true);
 pref("browser.ml.chat.enabled", false);
+pref("browser.tabs.groups.smart.enabled", false);   // sem IA para nomear grupos
+pref("browser.ml.linkPreview.enabled", false);
 
 // ---- Memoria e desempenho
 pref("browser.tabs.unloadOnLowMemory", true);
 pref("browser.tabs.min_inactive_duration_before_unload", 300000); // 5 min
-pref("browser.sessionhistory.max_total_viewers", 2);  // menos paginas antigas guardadas em memoria
+pref("browser.sessionhistory.max_total_viewers", 1);  // so 1 pagina antiga guardada em memoria (Voltar instantaneo)
 pref("dom.ipc.processCount", 6);                     // menos processos de pagina
-pref("dom.ipc.processPrelaunch.enabled", true);
+pref("dom.ipc.processPrelaunch.enabled", false);    // sem processo de reserva (uns 20-40 MB a menos)
+pref("dom.ipc.processCount.webIsolated", 1);        // abas do mesmo site dividem um processo (sites diferentes continuam separados)
+pref("liz.tabs.autoUnloadMinutes", 15);             // abas paradas ha 15 min vao para o repouso (liz.js)
 pref("browser.sessionstore.interval", 30000);        // grava a sessao a cada 30 s (menos disco)
-pref("browser.cache.memory.capacity", 262144);       // ate 256 MB de cache em memoria
+pref("browser.cache.memory.capacity", 32768);        // ate 32 MB de cache em memoria (o resto fica no disco)
 pref("image.mem.decode_bytes_at_a_time", 65536);
 pref("gfx.webrender.all", true);
 

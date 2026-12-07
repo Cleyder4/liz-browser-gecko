@@ -2,6 +2,10 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.3.7
+- Cores Cinza e Preto na introdução e no menu do espaço (o cinza azulado de antes virou Prata).
+- Nova opção Cor do Liz em Configurações › Aparência: a cor escolhida pinta todos os espaços.
+
 ## 1.3.6
 - Página de novidades refeita: depois de atualizar, uma abertura animada monta o cubo, gira como um cubo mágico e mostra a versão nova, com confete em pixels.
 - Cada destaque ganhou uma demonstração animada (aviso no canto, novidades abrindo sozinhas, introdução, ícones, cubo no lugar da raposa, barra horizontal).
