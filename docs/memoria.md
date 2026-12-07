@@ -25,3 +25,19 @@ Soma de todos os processos de cada navegador (o Liz atual inclui os processos do
 - Aberto pelo terminal de automação, o Liz atual (como qualquer app WebView2) fecha com erro 0x80070490; por isso as 5 abas foram abertas no Liz que já estava aberto, e a medida é a diferença. **As 5 abas de teste ficaram no espaço atual do Liz de sempre; pode fechá-las.**
 - "Memória privada" é o que só o navegador usa. "Working set" inclui partes compartilhadas, então somar processos conta algumas coisas duas vezes.
 - Script: `scripts/medir-memoria.ps1`.
+
+# Memória: Liz Gecko 1.3.2 x Zen 1.25.1b
+
+Medido em 07/12/2026, por volta das 17:50, no mesmo PC, com cada navegador num perfil temporário novo
+(sem extensões nem dados do dia a dia). Espera de 75 s depois de abrir, média de 3 leituras, 2 rodadas.
+Script: `scripts/local/comparar-zen.ps1`.
+
+| Navegador | Abas | Processos | Memória privada | Working set |
+|---|---|---|---|---|
+| Liz Gecko | 1 (Wikipédia) | 10–12 | ~775 MB | ~910 MB |
+| Zen | 1 (Wikipédia) | 15 | ~1.375 MB | ~1.405 MB |
+| Liz Gecko | 5 | 15 | ~1.385 MB | ~1.605 MB |
+| Zen | 5 | 25 | ~2.275 MB | ~2.560 MB |
+
+Com o mesmo motor (Firefox), o Liz gastou ~44% menos memória com 1 aba e ~39% menos com 5 abas,
+e abriu menos processos (limite de 6 processos de página, sem telemetria, IA local e Pocket desligados).
