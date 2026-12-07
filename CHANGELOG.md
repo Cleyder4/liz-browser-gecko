@@ -2,6 +2,9 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.3.4
+- Introdução na primeira abertura, igual à do Liz original: boas-vindas com o cubo girando como um cubo mágico, depois tema (escuro, claro ou automático), cor, abas na vertical ou na horizontal e ícone do navegador. Dá para ver de novo no menu do cubo › Ver introdução.
+
 ## 1.3.3
 - Os ícones do Liz (cubo, cubo LGBTQIAPN+, sapinho, gatinho e cachorrinho) aparecem em Configurações › Aparência › Mais ícones, no lugar dos ícones do Firefox. A escolha muda o ícone da barra de tarefas, da área de trabalho e do menu Iniciar.
 - A escolha nas Configurações e no Menu do Liz andam juntas, e saiu o grupo "Bônus" (que pedia para tornar o navegador padrão).

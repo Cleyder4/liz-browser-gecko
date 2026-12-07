@@ -34,6 +34,7 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 
 ## O que o Liz tem
 
+- **Introdução** na primeira abertura: tema, cor, abas na vertical ou na horizontal e ícone, com o cubo girando como um cubo mágico.
 - **Espaços**: grupos de abas com nome e cor; `Alt+1..9`, `Ctrl+Alt+Q/E`, `Ctrl+Alt+←/→` ou `Ctrl + roda do mouse` na barra lateral para trocar.
 - **Essenciais**: abas fixadas em grade, iguais em todos os espaços; botão direito → *Voltar ao endereço fixado*.
 - **Pastas** (grupos de abas) com ícone, mover entre espaços, arrastar.

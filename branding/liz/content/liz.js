@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.3",
+  VERSION: "1.3.4",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -568,6 +568,7 @@ var LizBrowser = {
     this.menuItem(side, "Barra do topo sempre visível", () => Services.prefs.setStringPref("liz.windowControls", "fixed"), { type: "radio", checked: wc !== "hover" });
     this.sep(p);
     this.menuItem(p, "Paleta de comandos (Ctrl+T)", () => this.openPalette("new"));
+    this.menuItem(p, "Ver introdução", () => this.showIntro());
     this.menuItem(p, "Novidades desta versão", () => this.ensureUpdates({ open: true }), { class: "menuitem-iconic", image: this.pxIcon("spark") });
     this.menuItem(p, "Procurar atualizações", () => this.checkUpdate(true));
     this.menuItem(p, "Configurações", () => openPreferences());
@@ -1608,6 +1609,8 @@ var LizBrowser = {
   },
 
   async init() {
+    // perfil novo (nenhum espaco salvo ainda): mostra a introducao
+    this._freshProfile = !Services.prefs.prefHasUserValue("liz.spaces");
     if (!Services.prefs.getBoolPref("liz.ui.enabled", true) || !window.toolbar.visible) {
       return;
     }
@@ -1670,6 +1673,7 @@ var LizBrowser = {
       this.safe("essentials", () => this.seedEssentials());
       this.safe("updates", () => this.ensureUpdates());
       this.safe("updater", () => this.startUpdater());
+      this.safe("intro", () => this.maybeIntro());
     }
     this.safe("sync", () => this.initSync());
     this._ready = true;
@@ -3039,6 +3043,216 @@ Object.assign(LizBrowser, {
     proc.init(shell);
     // setsid: o script continua vivo depois que o Liz fecha
     proc.runw(false, ["-c", `if command -v setsid >/dev/null; then setsid sh ${q(sh)} </dev/null & else nohup sh ${q(sh)} </dev/null & fi`], 2);
+  },
+});
+
+// ==================================================================== 1.3.4: introducao (primeira abertura)
+// Igual a do Liz original: boas-vindas com o cubo girando como um cubo magico, depois tema,
+// cor, posicao das abas e icone. Aparece uma vez numa instalacao nova; depois fica no menu do cubo.
+Object.assign(LizBrowser, {
+  INTRO_STEPS: 5,
+
+  maybeIntro() {
+    if (PrivateBrowsingUtils.isWindowPrivate(window) || Services.prefs.getBoolPref("liz.onboarded", false)) {
+      return;
+    }
+    if (!this._freshProfile) {
+      // quem ja usava o Liz antes desta versao nao precisa da introducao
+      Services.prefs.setBoolPref("liz.onboarded", true);
+      return;
+    }
+    this.showIntro();
+  },
+
+  showIntro() {
+    document.getElementById("liz-intro")?.remove();
+    this._introStep = 0;
+    let box = this.el("html:div", { id: "liz-intro" });
+    box.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        this.finishIntro();
+      }
+    });
+    (document.body || document.documentElement).append(box);
+    this.renderIntro(true);
+  },
+
+  finishIntro() {
+    Services.prefs.setBoolPref("liz.onboarded", true);
+    let box = document.getElementById("liz-intro");
+    if (box) {
+      box.setAttribute("closing", "true");
+      setTimeout(() => box.remove(), 220);
+    }
+  },
+
+  // cubo em SVG com 9 quadradinhos; linhas e colunas giram e depois desfazem os giros
+  introCube(colors) {
+    let ns = "http://www.w3.org/2000/svg";
+    let svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    svg.setAttribute("class", "liz-intro-cube");
+    let gs = colors.map((c, k) => {
+      let g = document.createElementNS(ns, "g");
+      let r = document.createElementNS(ns, "rect");
+      for (let [a, v] of Object.entries({ x: 2, y: 2, width: 18, height: 18, rx: 4, fill: c })) {
+        r.setAttribute(a, v);
+      }
+      r.style.animationDelay = ((k % 3) + Math.floor(k / 3)) * 80 + "ms";
+      g.append(r);
+      svg.append(g);
+      return g;
+    });
+    let cell = gs.map((_, k) => k);
+    let EASE = "transform .42s cubic-bezier(.55,0,.2,1), opacity .2s";
+    let tr = (x, y) => `translate(${x * 21}px, ${y * 21}px)`;
+    gs.forEach((g, i) => (g.style.transform = tr(i % 3, Math.floor(i / 3))));
+    let move = m => gs.forEach((g, i) => {
+      let c = cell[i], x = c % 3, y = Math.floor(c / 3);
+      if (m.row ? y !== m.idx : x !== m.idx) {
+        return;
+      }
+      let nx = m.row ? (x + m.dir + 3) % 3 : x, ny = m.row ? y : (y + m.dir + 3) % 3;
+      cell[i] = ny * 3 + nx;
+      g.style.transition = EASE;
+      if (Math.abs(nx - x) <= 1 && Math.abs(ny - y) <= 1) {
+        g.style.transform = tr(nx, ny);
+        return;
+      }
+      // o da ponta sai pela borda e volta pelo outro lado
+      g.style.transform = m.row ? tr(x + m.dir * 0.6, y) : tr(x, y + m.dir * 0.6);
+      g.style.opacity = "0";
+      setTimeout(() => {
+        g.style.transition = "none";
+        g.style.transform = m.row ? tr(nx - m.dir * 0.6, ny) : tr(nx, ny - m.dir * 0.6);
+        g.getBoundingClientRect();
+        g.style.transition = EASE;
+        g.style.transform = tr(nx, ny);
+        g.style.opacity = "1";
+      }, 200);
+    });
+    let reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let run = () => {
+      if (!svg.isConnected || reduce) {
+        return;
+      }
+      let moves = Array.from({ length: 5 }, () => ({ row: Math.random() < 0.5, idx: Math.floor(Math.random() * 3), dir: Math.random() < 0.5 ? 1 : -1 }));
+      let seq = [...moves, ...moves.slice().reverse().map(m => ({ ...m, dir: -m.dir }))];
+      let i = 0;
+      let step = () => {
+        if (!svg.isConnected) {
+          return;
+        }
+        if (i < seq.length) {
+          move(seq[i++]);
+          setTimeout(step, i === moves.length ? 1100 : 600);
+        } else {
+          setTimeout(run, 2400);
+        }
+      };
+      step();
+    };
+    setTimeout(run, 1500);
+    return svg;
+  },
+
+  introLogo() {
+    let k = Services.prefs.getStringPref("liz.ui.logo", "cube");
+    if (k === "cube" || k === "pride") {
+      return this.introCube(k === "pride" ? this.PRIDE : this.CUBE);
+    }
+    return this.el("html:img", { class: "liz-intro-pixel", src: this.logoUrl(k), draggable: "false" });
+  },
+
+  // tema do Liz: claro, escuro ou igual ao Windows/sistema (ui.systemUsesDarkTheme vale para a janela e para os sites)
+  introTheme() {
+    if (!Services.prefs.prefHasUserValue("ui.systemUsesDarkTheme")) {
+      return "auto";
+    }
+    return Services.prefs.getIntPref("ui.systemUsesDarkTheme") ? "dark" : "light";
+  },
+  setIntroTheme(mode) {
+    if (mode === "auto") {
+      Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
+    } else {
+      Services.prefs.setIntPref("ui.systemUsesDarkTheme", mode === "dark" ? 1 : 0);
+    }
+  },
+
+  introMock(theme, horiz) {
+    return this.el("html:div", { class: "liz-mock", theme, horiz: horiz ? "true" : undefined },
+      this.el("html:div", { class: "sb" }, this.el("html:i", { class: "a" }), this.el("html:i"), this.el("html:i"), this.el("html:i")),
+      this.el("html:div", { class: "pg" }));
+  },
+
+  introChoice(on, onclick, ...kids) {
+    return this.el("html:button", { class: "liz-ch", sel: on ? "true" : undefined, onclick: () => { onclick(); this.renderIntro(); } }, ...kids);
+  },
+
+  renderIntro(first = false) {
+    let box = document.getElementById("liz-intro");
+    if (!box) {
+      return;
+    }
+    let n = this.INTRO_STEPS;
+    let step = this._introStep;
+    let h1 = t => this.el("html:h1", { text: t });
+    let sub = t => this.el("html:p", { class: "sub", text: t });
+    let darkNow = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    let steps = [
+      () => [this.el("html:div", { class: "hero" }, this.introLogo(), h1("Bem-vindo ao Liz Browser"),
+        sub("Vamos deixar o navegador do seu jeito. Leva menos de um minuto, e dá para mudar tudo depois no menu do cubo."))],
+      () => {
+        let cur = this.introTheme();
+        return [h1("Claro ou escuro?"), sub("Os sites que têm versão clara e escura seguem a sua escolha."),
+          this.el("html:div", { class: "choices" },
+            this.introChoice(cur === "dark", () => this.setIntroTheme("dark"), this.introMock("dark"), this.el("html:b", { text: "Escuro" }), this.el("html:span", { text: "Confortável à noite e em ambientes escuros." })),
+            this.introChoice(cur === "light", () => this.setIntroTheme("light"), this.introMock("light"), this.el("html:b", { text: "Claro" }), this.el("html:span", { text: "Fundo claro, ótimo de dia." })),
+            this.introChoice(cur === "auto", () => this.setIntroTheme("auto"), this.introMock(darkNow), this.el("html:b", { text: "Automático" }), this.el("html:span", { text: "Segue o tema do sistema." })))];
+      },
+      () => {
+        let cur = (this.spaces.find(s => s.id === this.activeSpaceId) || this.spaces[0])?.color?.toLowerCase();
+        return [h1("Escolha uma cor"), sub("Ela pinta a janela, a aba ativa e os detalhes. Depois cada espaço pode ter a sua."),
+          this.el("html:div", { class: "swatches" }, ...this.SPACE_COLORS.map(c => this.el("html:button", {
+            class: "swatch", sel: c.toLowerCase() === cur ? "true" : undefined, style: `background: linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 45%, #120f18))`,
+            onclick: () => {
+              for (let s of this.spaces) {
+                this.setSpaceColor(s.id, c);
+              }
+              this.renderIntro();
+            },
+          })))];
+      },
+      () => {
+        let vert = Services.prefs.getBoolPref("sidebar.verticalTabs", false);
+        let th = darkNow;
+        return [h1("Onde ficam as abas?"), sub("Na vertical as abas ficam na barra lateral, com pastas e espaços. Na horizontal ficam no topo."),
+          this.el("html:div", { class: "choices" },
+            this.introChoice(vert, () => Services.prefs.setBoolPref("sidebar.verticalTabs", true), this.introMock(th), this.el("html:b", { text: "Vertical (padrão)" }), this.el("html:span", { text: "Abas, pastas e espaços na barra lateral." })),
+            this.introChoice(!vert, () => Services.prefs.setBoolPref("sidebar.verticalTabs", false), this.introMock(th, true), this.el("html:b", { text: "Horizontal" }), this.el("html:span", { text: "Abas no topo, como nos navegadores clássicos." })))];
+      },
+      () => {
+        let cur = Services.prefs.getStringPref("liz.ui.logo", "cube");
+        return [h1("Ícone do navegador"), sub("Aparece na barra lateral e, no Windows, na barra de tarefas e na área de trabalho."),
+          this.el("html:div", { class: "choices icons" }, ...this.LOGO_CHOICES.map(([k, label]) =>
+            this.introChoice(cur === k, () => this.setLogo(k), this.el("html:img", { src: this.logoUrl(k), draggable: "false" }), this.el("html:b", { text: label + (k === "cube" ? " (padrão)" : "") }))))];
+      },
+    ];
+    let go = d => () => {
+      this._introStep = Math.max(0, Math.min(n - 1, step + d));
+      this.renderIntro(true);
+    };
+    let last = step === n - 1;
+    let card = this.el("html:div", { class: "card" },
+      this.el("html:div", { class: "step", anim: first ? "true" : undefined }, ...steps[step]()),
+      this.el("html:div", { class: "foot" },
+        step === 0 ? this.el("html:button", { class: "btn", text: "Pular", onclick: () => this.finishIntro() })
+          : this.el("html:button", { class: "btn", text: "Voltar", onclick: go(-1) }),
+        this.el("html:div", { class: "dots" }, ...Array.from({ length: n }, (_, i) => this.el("html:i", { sel: i === step ? "true" : undefined }))),
+        this.el("html:button", { class: "btn primary", text: step === 0 ? "Começar" : last ? "Concluir" : "Continuar", onclick: last ? () => this.finishIntro() : go(1) })));
+    // o cubo continua girando entre um passo e outro sem recomecar: so troca o cartao
+    box.replaceChildren(card);
+    card.querySelector(".btn.primary")?.focus();
   },
 });
 
