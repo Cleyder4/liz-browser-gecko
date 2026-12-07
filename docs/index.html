@@ -23,7 +23,7 @@
  --bg:light-dark(#f8f4ff,#12062b);--ink:light-dark(#1c1030,#f3ecff);--mute:light-dark(#5d5175,#b8a9d6);
  --card:light-dark(#ffffff,#1c0d3d);--line:light-dark(#e6dcf7,#2f1c58);
  --night:#12062b;--l1:#c48cff;--l2:#a971ec;--l3:#8f56da;--l4:#753bc8;--l5:#5b21b6;
- --mint:#6ff0c2;--pink:#ff6fa8;--yel:#ffd24a;--blue:#58c4ff;--ora:#ff9f5a}
+ --mint:#c48cff;--pink:#ff6fa8;--yel:#ffd24a;--blue:#58c4ff;--ora:#ff9f5a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
@@ -37,18 +37,28 @@ h3{font-size:20px;font-weight:600}
 .px{font-family:Silkscreen,ui-monospace,monospace;font-size:13px;letter-spacing:.02em}
 .btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:14px;font-weight:600;text-decoration:none;transition:background .2s,box-shadow .2s;will-change:transform}
 .btn:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
-.btn.main{background:var(--mint);color:#0b2a1f;box-shadow:0 8px 30px #6ff0c255,inset 0 -3px 0 #0003}
-.btn.main:hover{box-shadow:0 10px 44px #6ff0c288,inset 0 -3px 0 #0003}
+.btn.main{background:var(--mint);color:#1d0838;box-shadow:0 8px 30px #c48cff55,inset 0 -3px 0 #0003}
+.btn.main:hover{box-shadow:0 10px 44px #c48cff88,inset 0 -3px 0 #0003}
 .btn.ghost{background:#ffffff12;border:1.5px solid #ffffff33;color:#fff;backdrop-filter:blur(8px)}
 
 /* floating pill nav */
 .top{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;border-radius:999px;background:#1a0b3cb3;border:1px solid #ffffff22;backdrop-filter:blur(16px) saturate(1.4);color:#fff;box-shadow:0 10px 40px #0005;transition:width .4s,top .4s}
 .top.small{top:10px}
+/* menu some ao sair do cubo grande: os itens recolhem e a pílula vira para cima, como uma camada do cubo */
+.top{transform-origin:50% 0;transition:width .4s,top .4s,transform .6s cubic-bezier(.5,-.35,.3,1.35),opacity .45s}
+.top>*{transition:opacity .25s,transform .4s cubic-bezier(.5,-.4,.3,1.4)}
+.top>:nth-child(1){transition-delay:.2s}.top>:nth-child(2){transition-delay:.12s}.top>:nth-child(3){transition-delay:.08s}.top>:nth-child(4){transition-delay:.04s}
+.top.gone{transform:translateX(-50%) perspective(700px) translateY(-30px) rotateX(-100deg) scale(.7);opacity:0;pointer-events:none;transition-delay:.22s}
+.top.gone>*{opacity:0;transform:translateY(-10px) scale(.6)}
+.top.gone>:nth-child(1){transition-delay:0s}.top.gone>:nth-child(2){transition-delay:.04s}.top.gone>:nth-child(3){transition-delay:.08s}.top.gone>:nth-child(4){transition-delay:.12s}
+.top.gone .lz{transform:rotate(180deg)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;margin-right:22px;white-space:nowrap}
-.brand svg{transition:transform .6s cubic-bezier(.5,1.6,.4,1)}.brand:hover svg{transform:rotate(90deg)}
+.brand .lz{transition:transform .6s cubic-bezier(.5,1.6,.4,1)}.brand:hover .lz{transform:rotate(90deg)}
 .nav{display:flex;gap:4px}
 .nav a{white-space:nowrap;text-decoration:none;font-size:15px;padding:8px 12px;border-radius:99px;color:#d9caf5;transition:background .2s,color .2s}
 .nav a:hover{background:#ffffff14;color:#fff}
+.ghb{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#d9caf5;transition:background .2s,color .2s;flex:none}
+.ghb:hover{background:#ffffff14;color:#fff}
 .top .btn{min-height:40px;padding:0 18px;font-size:15px;border-radius:99px}
 
 /* hero: pinned scroll story */
@@ -64,7 +74,7 @@ h3{font-size:20px;font-weight:600}
 .beat h1{font-size:clamp(42px,5.8vw,82px);font-weight:800;letter-spacing:-.03em;max-width:11ch}
 .beat p{font-size:clamp(17px,1.6vw,20px);color:#d9caf5;max-width:44ch;margin:20px 0 0}
 .tag{display:inline-flex;gap:10px;align-items:center;background:#ffffff12;border:1px solid #ffffff26;padding:6px 14px 6px 8px;border-radius:99px;margin-bottom:22px;color:#e9dcff}
-.tag b{background:var(--mint);color:#0b2a1f;padding:2px 8px;border-radius:99px;font-weight:400}
+.tag b{background:var(--mint);color:#1d0838;padding:2px 8px;border-radius:99px;font-weight:400}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
 .meta{font-size:14px;color:#b8a9d6;margin:14px 0 0}
 .prog{display:flex;gap:6px;margin-top:34px}
@@ -87,42 +97,35 @@ h3{font-size:20px;font-weight:600}
 
 .head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
 .intro{max-width:58ch;color:var(--mute);margin:16px 0 0}
-/* features: pinned section, the Liz window sits on a face of a turning cube */
-.feat{position:relative;height:calc(8 * 42vh + 100vh);background:var(--night);color:#fff}
-.fpin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(24px,4vw,64px);align-items:center;padding:96px max(5vw,16px) 40px;max-width:1440px;margin:0 auto}
-.feat::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 45% at 68% 50%,var(--glow,#753bc8),transparent 70%);opacity:.45;transition:background .6s}
-.fleft{position:relative;z-index:2}
-.fleft h2{font-size:clamp(30px,3.6vw,48px)}
-.fsub{color:#b8a9d6;margin:12px 0 0;font-size:16px}
-.flist{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:2px}
-.flist li{border-radius:14px;transition:background .3s}
-.flist li.on{background:#ffffff0f}
-.flist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:9px 14px;cursor:pointer;font-weight:600;font-size:17px;color:#a996d0;transition:color .3s;min-height:44px}
-.flist button:focus-visible{outline:3px solid var(--mint);outline-offset:2px;border-radius:12px}
-.flist li.on button{color:#fff}
-.flist button i{flex:none;width:14px;height:14px;border-radius:4px;background:#ffffff26;transition:background .3s,transform .3s}
-.flist li.on button i,.flist li.done button i{background:var(--c)}
-.flist li.on button i{transform:scale(1.25);box-shadow:0 0 12px var(--c)}
-.flist .desc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s}
-.flist li.on .desc{grid-template-rows:1fr}
-.flist .desc>div{overflow:hidden;padding:0 14px 0 40px;color:#c9b8ec;font-size:15.5px}
-.flist .desc p{margin:0 0 12px}
-.flist kbd{font:500 13px Outfit,sans-serif;background:#ffffff1c;border-radius:7px;padding:2px 7px;color:#fff;white-space:nowrap;box-shadow:inset 0 -2px 0 #0004}
-.fright{position:relative;z-index:1;display:grid;gap:20px}
-.stage3{perspective:2200px;perspective-origin:50% 40%}
-.devwrap{container-type:inline-size;position:relative}
-.prism{position:relative;aspect-ratio:16/10.4;transform-style:preserve-3d;will-change:transform}
-.face{position:absolute;inset:0;font-size:2.05cqw;border-radius:1.2em;overflow:hidden;backface-visibility:hidden;box-shadow:0 0 0 1px #ffffff22;visibility:hidden}
-.face.vis{visibility:visible}
-.face .shade{position:absolute;inset:0;z-index:20;background:#0b0418;pointer-events:none;opacity:0}
-.face::after{content:"";position:absolute;inset:0;z-index:19;pointer-events:none;background:linear-gradient(125deg,#ffffff14,transparent 35%)}
-.floor{height:40px;margin-top:-10px;background:radial-gradient(closest-side,#0009,transparent);filter:blur(6px)}
-.fbar{display:flex;align-items:center;justify-content:space-between;gap:16px;color:#b8a9d6;font-size:14px}
-.fbar .g{display:grid;grid-template-columns:repeat(3,12px);gap:3px}
-.fbar .g i{width:12px;height:12px;border-radius:3px;background:#ffffff22;transition:background .3s}
-.fbar .g i.done{background:var(--c)}
-.fbar .bar{flex:1;height:4px;border-radius:2px;background:#ffffff1c;overflow:hidden}
-.fbar .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--l1),var(--mint))}
+/* features: one block per piece, text and live window alternating; each window turns in like a cube face */
+.bento{position:relative;background:var(--night);color:#fff;overflow:hidden;padding:clamp(70px,9vw,120px) max(5vw,16px)}
+#glass{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.75}
+.bento .wrap{position:relative}
+.bhead{text-align:center;max-width:720px;margin:0 auto clamp(40px,6vw,80px)}
+.bhead p{color:#c9b8ec;margin:14px auto 0;max-width:52ch}
+.blocks{position:relative;display:grid;gap:clamp(56px,9vw,120px)}
+.blk{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px);align-items:center}
+.blk:nth-child(even){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.blk:nth-child(even) .btext{order:2}
+.btext .bk{display:flex;align-items:center;gap:10px;color:#a996d0;font-size:14px}
+.btext .bk i{width:16px;height:16px;border-radius:4px;background:var(--c);box-shadow:inset 0 2px 0 #fff6}
+.btext h3{font-size:clamp(30px,3.4vw,46px);font-weight:700;letter-spacing:-.02em;margin-top:12px}
+.btext p{color:#d9caf5;margin:14px 0 0;max-width:40ch;font-size:17px}
+.btext .kk{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;color:#c9b8ec;font-size:14px;align-items:center}
+.btext kbd{font:500 13px Outfit,sans-serif;background:#ffffff1c;border-radius:7px;padding:3px 9px;color:#fff;white-space:nowrap;box-shadow:inset 0 -2px 0 #0004}
+.btext>*{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.blk.in .btext>*{opacity:1;transform:none}
+.blk.in .btext>:nth-child(2){transition-delay:.08s}.blk.in .btext>:nth-child(3){transition-delay:.16s}.blk.in .btext>:nth-child(4){transition-delay:.24s}
+.bview{perspective:1600px}
+.win3{position:relative;aspect-ratio:16/10.4;container-type:inline-size;border-radius:18px;transform-style:preserve-3d;will-change:transform}
+.win3::before{content:"";position:absolute;inset:6% 4% -8%;z-index:-1;background:radial-gradient(closest-side,var(--c),transparent);opacity:.45;filter:blur(34px)}
+.win3 .face{position:absolute;inset:0;font-size:2.05cqw;overflow:hidden;border-radius:18px;box-shadow:0 30px 70px #000a,0 0 0 1px #ffffff22}
+.win3 .face::after{content:"";position:absolute;inset:0;z-index:19;pointer-events:none;background:linear-gradient(125deg,#ffffff1c,transparent 40%)}
+.win3 .lid{position:absolute;inset:0;border-radius:18px;z-index:21;pointer-events:none;background:var(--c);opacity:0}
+@media(max-width:820px){
+ .blk,.blk:nth-child(even){grid-template-columns:minmax(0,1fr);gap:22px}
+ .blk:nth-child(even) .btext{order:0}
+}
 /* richer page content */
 .site{position:absolute;inset:0;padding:0;color:#2a1d45;font-size:.92em}
 .site .nav{display:flex;align-items:center;gap:.6em;padding:.8em 1.2em;border-bottom:.1em solid #2a1d4514}
@@ -139,8 +142,6 @@ h3{font-size:20px;font-weight:600}
 .site .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;padding:0 1.2em}
 .site .cards div{height:4.2em;border-radius:.6em;background:linear-gradient(135deg,var(--a),var(--b))}
 .face .sb,.face .pg,.face .site,.face .pcw,.face .lib,.face .pal,.face .res{perspective:30em}
-.flist li.on button i{animation:stk .6s cubic-bezier(.3,1.5,.5,1)}
-@keyframes stk{from{transform:rotateY(180deg) scale(.6)}}
 .rip{position:absolute;z-index:7;width:2.4em;height:2.4em;margin:-1.2em 0 0 -1.2em;border-radius:50%;border:.18em solid #fff;box-shadow:0 0 .6em #c48cff;opacity:0;pointer-events:none}
 @keyframes rip{0%{opacity:.95;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}
 /* shared window parts (em-based so the whole scene scales) */
@@ -183,10 +184,10 @@ h3{font-size:20px;font-weight:600}
 @keyframes pgt{0%,28%{background:linear-gradient(135deg,#ffd6e8,#c9b6ff)}33%,61%{background:linear-gradient(135deg,#cfe9ff,#9cc6ff)}66%,94%{background:linear-gradient(135deg,#d3fff0,#8de8c8)}}
 .focus-ess .ess i{animation:glow 2.5s infinite}
 .focus-ess .ess i:nth-child(2){animation-delay:.25s}.focus-ess .ess i:nth-child(3){animation-delay:.5s}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 #6ff0c200;background:#ffffff12}40%{box-shadow:0 0 0 .2em #6ff0c2,0 0 1.4em #6ff0c2aa;background:#ffffff22}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #c48cff00;background:#ffffff12}40%{box-shadow:0 0 0 .2em #c48cff,0 0 1.4em #c48cffaa;background:#ffffff22}}
 .focus-ess .vp{opacity:.5}
-.pinlbl{position:absolute;left:15.6em;top:1.2em;z-index:4;background:#6ff0c2;color:#0b2a1f;font-weight:600;font-size:.95em;padding:.35em .7em;border-radius:.6em;animation:pinb 2.5s ease-in-out infinite}
-.pinlbl::before{content:"";position:absolute;left:-.45em;top:.6em;border:.3em solid transparent;border-right-color:#6ff0c2;border-left:0}
+.pinlbl{position:absolute;left:15.6em;top:1.2em;z-index:4;background:#c48cff;color:#1d0838;font-weight:600;font-size:.95em;padding:.35em .7em;border-radius:.6em;animation:pinb 2.5s ease-in-out infinite}
+.pinlbl::before{content:"";position:absolute;left:-.45em;top:.6em;border:.3em solid transparent;border-right-color:#c48cff;border-left:0}
 @keyframes pinb{50%{transform:translateX(.4em)}}
 /* 3 folders */
 .fold{display:flex;gap:.55em;align-items:center;padding:.45em .5em;border-radius:.5em;font-size:.92em;color:#fff;background:#ffffff0d}
@@ -226,7 +227,7 @@ h3{font-size:20px;font-weight:600}
 .pal .in svg{width:1em;height:1em;flex:none}
 .typed{display:inline-block;overflow:hidden;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;width:0;animation:typed 6s steps(10) infinite}
 @keyframes typed{0%,16%{width:0}36%,100%{width:10ch}}
-.caret{width:.12em;height:1.1em;background:#6ff0c2;animation:blink 1s steps(2) infinite}
+.caret{width:.12em;height:1.1em;background:#c48cff;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .res{position:relative;margin-top:.4em}
 .res .row{opacity:0;animation:res 6s infinite}
@@ -258,7 +259,7 @@ h3{font-size:20px;font-weight:600}
 .dl i{grid-row:span 2;width:2em;height:2em;border-radius:.5em;background:var(--c)}
 .dl small{color:#a996d0;font-size:.85em}
 .dl .bar2{grid-column:2/4;height:.4em;border-radius:.2em;background:#ffffff14;overflow:hidden}
-.dl .bar2 b{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#6ff0c2,#58c4ff);animation:dlb 6.5s cubic-bezier(.3,0,.3,1) infinite}
+.dl .bar2 b{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#c48cff,#58c4ff);animation:dlb 6.5s cubic-bezier(.3,0,.3,1) infinite}
 @keyframes dlb{0%,20%{width:var(--from)}80%,100%{width:var(--w)}}
 /* 8 sync */
 .s8{background:radial-gradient(80% 90% at 50% 0%,#3a2470,#1a0f30)}
@@ -266,8 +267,8 @@ h3{font-size:20px;font-weight:600}
 .pcw.a{left:3.2em}.pcw.b{right:3.2em}
 .pcw .lbl{position:absolute;bottom:-1.8em;left:0;right:0;text-align:center;color:#cbb8ee;font-size:.9em}
 .cloud{position:absolute;left:50%;top:1.2em;transform:translateX(-50%);display:flex;align-items:center;gap:.5em;background:#ffffff14;border:.1em solid #ffffff22;padding:.45em .9em;border-radius:99em;color:#fff;font-size:.95em;white-space:nowrap}
-.cloud i{width:.7em;height:.7em;border-radius:50%;background:#6ff0c2;animation:pulse 1.6s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 .4em #6ff0c233}}
+.cloud i{width:.7em;height:.7em;border-radius:50%;background:#c48cff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .4em #c48cff33}}
 .grow{overflow:hidden;animation:grow 7s infinite}
 @keyframes grow{0%,12%{max-height:0;opacity:0}20%,90%{max-height:3em;opacity:1}96%,100%{max-height:0;opacity:0}}
 .pcw.b .grow{animation-name:growb}
@@ -297,25 +298,12 @@ h3{font-size:20px;font-weight:600}
 .media{background:#ffffff12;border-radius:.7em;padding:.6em;display:flex;align-items:center;gap:.6em;font-size:.85em}
 .media .art{width:2.2em;height:2.2em;border-radius:.5em;background:linear-gradient(135deg,#ff6fa8,#ffd24a)}
 .eq{display:flex;gap:.15em;align-items:flex-end;height:1.2em;margin-left:auto}
-.eq i{width:.25em;background:#6ff0c2;border-radius:.1em;animation:eq .9s ease-in-out infinite}
+.eq i{width:.25em;background:#c48cff;border-radius:.1em;animation:eq .9s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
 @keyframes eq{0%,100%{height:20%}50%{height:100%}}
 .vid9{height:7em;border-radius:.6em;background:#000;display:grid;place-items:center;margin-bottom:.8em}
 .vid9 i{border:.8em solid transparent;border-left:1.2em solid #fff;margin-left:.8em}
 .s9 .ln.l{background:#cfe3ff26}
-@media(max-width:900px){
- .feat{height:calc(8 * 38vh + 100vh)}
- .fpin{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:84px;gap:14px}
- .fleft h2{font-size:26px}
- .fsub{display:none}
- .flist{margin-top:10px}
- .flist li:not(.on){display:none}
- .flist li.on{background:none}
- .flist button{padding:4px 0;font-size:20px}
- .flist .desc>div{padding:0 0 0 26px;font-size:15px}
- .stage3{perspective:1400px}
-}
-@media(prefers-reduced-motion:reduce){.face *{animation:none!important}}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 
@@ -331,7 +319,7 @@ h3{font-size:20px;font-weight:600}
 .frame figcaption{color:#c9b8ec;font-size:15px;margin-top:18px}
 .mem{display:grid;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
 .mrow h3{display:flex;gap:10px;align-items:center}
-.saving{font-size:14px;font-weight:600;background:#6ff0c2;color:#0b2a1f;border-radius:99px;padding:2px 10px}
+.saving{font-size:14px;font-weight:600;background:#c48cff;color:#1d0838;border-radius:99px;padding:2px 10px}
 .mb{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
 .mb .lbl{color:var(--mute);font-size:15px}.mb b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
 .trk{height:16px;border-radius:6px;background:light-dark(#f0e8fb,#2a1850)}
@@ -355,6 +343,7 @@ h3{font-size:20px;font-weight:600}
 .news details[open] summary::after{transform:rotate(45deg)}
 .news ul{margin:10px 0 2px;padding-left:20px;color:var(--mute);font-size:16px}
 .news li{margin:4px 0}
+.allpn{display:block;padding:16px 0 14px;font-weight:600;color:var(--l3);text-decoration:none}.allpn::after{content:" →"}.allpn:hover{text-decoration:underline}
 .req{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
 .req li{display:flex;gap:14px;align-items:flex-start}
 .req li::before{content:"";flex:none;width:14px;height:14px;border-radius:4px;background:var(--l4);margin-top:6px;box-shadow:inset 0 2px 0 #fff5}
@@ -371,12 +360,20 @@ h3{font-size:20px;font-weight:600}
 .code b{color:var(--mint);font-weight:400}
 .copyb{position:absolute;top:10px;right:10px;font:500 13px Outfit,sans-serif;background:#ffffff14;color:#fff;border:1px solid #ffffff26;border-radius:10px;padding:6px 12px;cursor:pointer;min-height:34px}
 .end{text-align:center;background:linear-gradient(var(--night),#2a0f63);color:#fff;padding-bottom:clamp(70px,9vw,130px)}
-.end .mini{display:grid;grid-template-columns:repeat(3,38px);gap:6px;justify-content:center;margin:0 auto 34px;transform:rotate(-8deg)}
-.end .mini i{width:38px;height:38px;border-radius:10px;background:var(--c);box-shadow:inset 0 4px 0 #fff4,inset 0 -5px 0 #0003;animation:bob 3s ease-in-out infinite;animation-delay:calc(var(--d)*.12s)}
+.end .mini{position:relative;height:280px;max-width:420px;display:grid;place-items:center;perspective:1100px;margin:0 auto 6px;cursor:grab}
+.end .mini:active{cursor:grabbing}
+.end .mini{touch-action:none;user-select:none;-webkit-user-select:none}
+.mctl{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto 34px}
+.mctl span{color:#b8a9d6;flex-basis:100%;text-align:center;margin-bottom:4px}
+.mbtn2{font:600 14px Outfit,sans-serif;color:#fff;background:#ffffff14;border:1px solid #ffffff26;border-radius:99px;padding:0 16px;min-height:40px;cursor:pointer}
+.mbtn2:hover{background:#ffffff24}.mbtn2:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.end .mini .cube{--s:56px}
+.end .mini::after{content:"";position:absolute;left:50%;bottom:6px;width:180px;height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,#0009,transparent);filter:blur(5px);z-index:-1}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .end h2{font-size:clamp(36px,5.4vw,68px)}
 .end .cta{justify-content:center}
 footer{padding:28px max(5vw,16px);color:#b8a9d6;font-size:14px;background:#2a0f63}
+footer a{color:#fff}
 footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:center}
 
 @media(max-width:820px){
@@ -395,7 +392,8 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
  .cube{--s:clamp(48px,15vw,78px)}
  .shadow{top:auto;bottom:4%}
 }
-@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.trk i{width:var(--w)}}
+.lz{position:relative;display:block;width:24px;height:24px;overflow:hidden;border-radius:4px;flex:none}
+.lz i{position:absolute;width:6.4px;height:6.4px;border-radius:1.6px;background:var(--c)}
 </style>
 </head>
 <body>
@@ -405,12 +403,14 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
   <rect x="1" y="1" width="8" height="8" rx="2" fill="#c48cff"/><rect x="11" y="1" width="8" height="8" rx="2" fill="#a971ec"/><rect x="21" y="1" width="8" height="8" rx="2" fill="#8f56da"/>
   <rect x="1" y="11" width="8" height="8" rx="2" fill="#a971ec"/><rect x="11" y="11" width="8" height="8" rx="2" fill="#8f56da"/><rect x="21" y="11" width="8" height="8" rx="2" fill="#753bc8"/>
   <rect x="1" y="21" width="8" height="8" rx="2" fill="#8f56da"/><rect x="11" y="21" width="8" height="8" rx="2" fill="#753bc8"/><rect x="21" y="21" width="8" height="8" rx="2" fill="#5b21b6"/>
- </g></defs>
+ </g>
+ <g id="ghi"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></g></defs>
 </svg>
 
 <header class="top" id="top">
- <a class="brand" href="#"><svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><use href="#logo"/></svg>Liz Browser</a>
- <nav class="nav" aria-label="Seções"><a href="#recursos">Recursos</a><a href="#por-dentro">Por dentro</a><a href="#novidades">Novidades</a><a href="#codigo">Código</a></nav>
+ <a class="brand" href="#"><span class="lz" aria-hidden="true"></span>Liz Browser</a>
+ <nav class="nav" aria-label="Seções"><a href="#recursos">Recursos</a><a href="#por-dentro">Por dentro</a><a href="#novidades">Novidades</a><a href="patchnotes.html">Patch notes</a><a href="#codigo">Código</a></nav>
+ <a class="ghb js-gh" href="https://github.com/Cleyder4/liz-browser-gecko" aria-label="Liz Browser no GitHub" title="Liz Browser no GitHub"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#ghi"/></svg></a>
  <a class="btn main js-dl mag" href="#">Baixar</a>
 </header>
 
@@ -418,7 +418,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
  <div class="bgwrap"><canvas id="gl" aria-hidden="true"></canvas></div>
  <div class="pin">
   <div class="copy">
-   <span class="tag px"><b>v<span class="js-ver">1.3.2</span></b>Espiada, renomear abas e Linux</span>
+   <span class="tag px"><b>v<span class="js-ver">1.3.5</span></b>Nova introdução e ícones do Liz</span>
    <div class="beats">
     <div class="beat on">
      <h1>Suas abas estão uma bagunça?</h1>
@@ -449,21 +449,16 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
  </div>
 </section>
 
-<section class="feat" id="recursos">
- <div class="fpin">
-  <div class="fleft">
+<section class="bento" id="recursos">
+ <canvas id="glass" aria-hidden="true"></canvas>
+ <div class="wrap">
+  <div class="bhead reveal">
    <h2>Cada peça no seu lugar</h2>
-   <p class="fsub">Motor do Firefox, barra lateral no estilo do Zen. Role para girar o cubo.</p>
-   <ol class="flist" id="flist"></ol>
+   <p>Nove recursos, nove peças. Role e veja cada uma entrar girando e funcionando.</p>
   </div>
-  <div class="fright">
-   <div class="stage3"><div class="devwrap" id="devwrap"><div class="prism" id="prism" role="img" aria-label="Animação do recurso do Liz"></div></div></div>
-   <div class="floor"></div>
-   <div class="fbar"><div class="g" id="fg"></div><div class="bar"><b id="fbarb"></b></div><span id="fnum">Peça 1 de 9</span></div>
-  </div>
+  <div class="blocks" id="blocks"></div>
  </div>
 </section>
-
 <section class="band peek" id="por-dentro">
  <div class="wrap" style="text-align:center">
   <h2 class="reveal">Por dentro do Liz</h2>
@@ -537,17 +532,18 @@ cd ../b/firefox
 
 <section class="band end">
  <div class="wrap">
-  <div class="mini" id="mini" aria-hidden="true"></div>
+  <div class="mini" id="mini" role="img" aria-label="Cubo mágico do Liz que dá para girar"><div class="cube" id="mcube"></div></div>
+  <div class="mctl"><span id="mstat" class="px"></span><button type="button" class="mbtn2" id="mshuf">Embaralhar</button><button type="button" class="mbtn2" id="msolve">Resolver</button></div>
   <h2>Resolva suas abas hoje</h2>
   <p style="color:#d9caf5;margin:16px auto 0;max-width:46ch">Baixe o Liz, entre com a sua Conta Firefox e organize tudo em espaços em poucos minutos.</p>
-  <div class="cta"><a class="btn main js-dl js-os mag" href="#">Baixar para Windows</a><a class="btn ghost js-rel" href="#">Todas as versões</a></div>
+  <div class="cta"><a class="btn main js-dl js-os mag" href="#">Baixar para Windows</a><a class="btn ghost" href="patchnotes.html">Patch notes</a></div>
  </div>
 </section>
 
 <footer>
  <div class="wrap">
-  <span style="display:flex;gap:10px;align-items:center"><svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><use href="#logo"/></svg>Liz Browser · MPL-2.0</span>
-  <span>Baseado no Firefox e inspirado no Zen Browser. O Liz não é afiliado à Mozilla.</span>
+  <span style="display:flex;gap:10px;align-items:center"><svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><use href="#logo"/></svg><span>Liz Browser · MPL-2.0 · Criado por <strong style="color:#fff">Cleyder Rodrigues</strong></span></span>
+  <span><a href="patchnotes.html">Patch notes</a> · <a class="js-gh" href="https://github.com/Cleyder4/liz-browser-gecko">Liz Browser no GitHub</a> · Baseado no Firefox, com inspiração no Zen Browser e no Claude. O Liz não é afiliado à Mozilla.</span>
  </div>
 </footer>
 
@@ -555,7 +551,7 @@ cd ../b/firefox
 {
  // ===== Repositório do Liz no GitHub =====
  const REPO = "Cleyder4/liz-browser-gecko";
- const VERSION = "1.3.2"; // trocado sozinho pela versão da última Release quando o site está no ar
+ const VERSION = "1.3.5"; // trocado sozinho pela versão da última Release quando o site está no ar
 
  const gh = "https://github.com/" + REPO;
  const rel = gh + "/releases/latest";
@@ -578,7 +574,7 @@ cd ../b/firefox
   const a = os === "linux" ? lin : win;
   if (a && /^https:\/\/github\.com\//.test(a.browser_download_url)) $$(".js-dl").forEach(x => x.href = a.browser_download_url);
  }).catch(() => {});
- const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const reduce = false; // animações sempre ligadas (o Windows com "efeitos de animação" desligado ativava o modo sem movimento)
 
  // ===== Rubik's cube =====
  const LOGO = [["#c48cff","#a971ec","#8f56da"],["#a971ec","#8f56da","#753bc8"],["#8f56da","#753bc8","#5b21b6"]];
@@ -727,8 +723,8 @@ cd ../b/firefox
  const rip = (x, y, dur, at) => { const n = "rp" + (ripN++); ripCss += "@keyframes " + n + "{0%," + at + "%{opacity:0;transform:scale(.2)}" + (at + .5) + "%{opacity:.95;transform:scale(.2)}" + Math.min(100, at + 9) + "%{opacity:0;transform:scale(1.7)}100%{opacity:0}}"; return '<i class="rip" style="left:' + x + "em;top:" + y + "em;animation:" + n + " " + dur + 's linear infinite"></i>'; };
  const folderIco = '<svg viewBox="0 0 8 8" fill="#c48cff"><path d="M0 1h3l1 1h4v5H0z"/></svg>';
  const spaces = [["Pessoal","#c48cff",[["#ff6fa8","Novidades do Liz"],["#e6edf3","MDN Web Docs"],["#fff","Wikipedia"]]],
-  ["Trabalho","#58c4ff",[["#58c4ff","Planejamento 2027"],["#ff9f5a","Notas da reunião"],["#6ff0c2","Agenda"]]],
-  ["Estudos","#6ff0c2",[["#6ff0c2","Curso de Rust"],["#ffd24a","Artigos salvos"],["#ff6fa8","Exercícios"]]]];
+  ["Trabalho","#58c4ff",[["#58c4ff","Planejamento 2027"],["#ff9f5a","Notas da reunião"],["#b07cff","Agenda"]]],
+  ["Estudos","#b07cff",[["#b07cff","Curso de Rust"],["#ffd24a","Artigos salvos"],["#ff6fa8","Exercícios"]]]];
  const spaceSb = '<div class="sb">' + tb + ess + '<div class="vp"><div class="trk3">' + spaces.map(([n, c, tabs]) =>
   '<div><div class="hd" style="--c:' + c + '"><i></i>' + n + "</div>" + tabs.map(([tc, tt], i) => row(tc, tt, i === 0 ? "on" : "")).join("") + "</div>").join("") +
   '</div></div><div class="sdots"><i></i><i></i><i></i></div>' + foot + "</div>";
@@ -740,8 +736,8 @@ cd ../b/firefox
   // 2 essentials
   '<div class="dev tint focus-ess">' + spaceSb + spacePg + '<div class="pinlbl">Iguais em todos os espaços</div></div>',
   // 3 folders
-  '<div class="dev">' + plainSb(row("#e6edf3","MDN Web Docs") + '<div class="fold">' + folderIco + 'Projetos<span class="chev"></span></div><div class="kids">' + row("#e6edf3","GitHub · liz-gecko") + row("#ff9f5a","Rust: o livro") + '<div class="newkid">' + row("#6ff0c2","Nova ideia", "on") + "</div></div>" + row("#fff","Wikipedia")) + page +
-   '<div class="row drag" style="--c:#6ff0c2"><i></i><em>Nova ideia</em></div>' + curs("") + rip(6, 8.4, 6, 36) + "</div>",
+  '<div class="dev">' + plainSb(row("#e6edf3","MDN Web Docs") + '<div class="fold">' + folderIco + 'Projetos<span class="chev"></span></div><div class="kids">' + row("#e6edf3","GitHub · liz-gecko") + row("#ff9f5a","Rust: o livro") + '<div class="newkid">' + row("#b07cff","Nova ideia", "on") + "</div></div>" + row("#fff","Wikipedia")) + page +
+   '<div class="row drag" style="--c:#b07cff"><i></i><em>Nova ideia</em></div>' + curs("") + rip(6, 8.4, 6, 36) + "</div>",
   // 4 glance
   '<div class="dev">' + plainSb() + '<div class="pg"><div class="ln" style="width:40%;height:1em;background:#2a1d4545"></div><p style="font-size:.95em;margin:.8em 0;line-height:1.6">O Liz usa o motor do Firefox. Veja a <span class="lnk">documentação do Gecko</span> para saber mais.</p><div class="pic" style="height:5em"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div><div class="dim d4"></div></div>' +
    '<div class="glance"><div class="url"><i></i>firefox-source-docs.mozilla.org</div><div class="ln" style="width:55%;height:1em;margin-top:1em;background:#2a1d4545"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:80%"></div><div class="pic" style="height:4.5em;background:linear-gradient(135deg,#cfe9ff,#9cc6ff)"></div><div class="gbtn"><i>×</i><i>⤢</i><i>◫</i></div></div>' +
@@ -751,12 +747,12 @@ cd ../b/firefox
    row("#fff","Wikipedia").replace("</em>","</em><small>Aba aberta</small>") +
    row("#c48cff","wikipedia.org").replace("</em>","</em><small>Histórico</small>") +
    row("#ffd24a","Pesquisar no Google “wikipedia”").replace("</em>","</em><small>Pesquisa</small>") +
-   row("#6ff0c2","Comando: Novo espaço").replace("</em>","</em><small>Comando</small>") + '</div></div><div class="kb" style="left:50%;top:15.5em;margin-left:-2.6em;animation:k6 6s infinite"><span>Ctrl</span><span>T</span></div></div>',
+   row("#b07cff","Comando: Novo espaço").replace("</em>","</em><small>Comando</small>") + '</div></div><div class="kb" style="left:50%;top:15.5em;margin-left:-2.6em;animation:k6 6s infinite"><span>Ctrl</span><span>T</span></div></div>',
   // 6 compact
   '<div class="dev s6">' + plainSb() + page + '<div class="edge"></div><div class="kb k6"><span>Ctrl</span><span>Alt</span><span>C</span></div>' + curs("c6") + "</div>",
   // 7 library
   '<div class="dev">' + plainSb().replace('<b>⫼</b>', '<b class="libb">⫼</b>') + page + curs("").replace('class="cur "', 'class="cur" style="left:2.2em;top:29.6em"') + rip(2.1, 29.6, 6.5, 9) + '<div class="lib"><div class="chips"><span>Mídia</span><span>Downloads</span><span>Favoritos</span><span>Histórico</span></div>' +
-   [["#58c4ff","liz-gecko-1.3.2-windows-x64-setup.exe","82 MB","100%","40%"],["#ff9f5a","relatorio-dezembro.pdf","2,4 MB","100%","10%"],["#6ff0c2","fotos-viagem.zip","310 MB","72%","0%"]].map(([c, n, s, w, f]) =>
+   [["#58c4ff","liz-gecko-1.3.2-windows-x64-setup.exe","82 MB","100%","40%"],["#ff9f5a","relatorio-dezembro.pdf","2,4 MB","100%","10%"],["#b07cff","fotos-viagem.zip","310 MB","72%","0%"]].map(([c, n, s, w, f]) =>
     '<div class="dl" style="--c:' + c + '"><i></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + n + "</span><small>" + s + '</small><div class="bar2"><b style="--w:' + w + ";--from:" + f + '"></b></div></div>').join("") + "</div></div>",
   // 8 sync
   '<div class="dev s8"><div class="cloud"><i></i>Conta Firefox</div>' +
@@ -769,95 +765,188 @@ cd ../b/firefox
    '<div class="pg"><div><div class="ln" style="width:60%;height:1em;background:#2a1d4545"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:75%"></div><div class="pic" style="height:5em"></div><div class="ln" style="width:85%"></div></div><div><div class="vid9"><i></i></div><div class="ln l" style="width:80%"></div><div class="ln l" style="width:60%"></div></div></div>' + rip(6, 8.7, 7, 11) + rip(6, 8.7, 7, 13) + rip(13.4, 11, 7, 47) + "</div>"
  ];
  document.head.insertAdjacentHTML("beforeend", "<style>" + ripCss + "</style>");
- const SC = ["#c48cff","#6ff0c2","#ffd24a","#58c4ff","#c48cff","#ff6fa8","#58c4ff","#ffd24a","#6ff0c2"];
- document.getElementById("flist").innerHTML = steps.map(([t, d, k], i) =>
-  '<li style="--c:' + P[i] + '"><button type="button">' + '<i></i>' + t + '</button><div class="desc"><div><p>' + d + "</p>" + (k ? "<p>" + k + "</p>" : "") + "</div></div></li>").join("");
- const prism = document.getElementById("prism");
- prism.innerHTML = scenes.map(h => '<div class="face" aria-hidden="true">' + h + '<div class="shade"></div></div>').join("");
- document.getElementById("fg").innerHTML = P.map(c => '<i style="--c:' + c + '"></i>').join("");
- const faces = [...prism.children], shades = faces.map(f => f.querySelector(".shade"));
- const lis = [...$$("#flist li")], gi = [...$$("#fg i")], fbar = document.getElementById("fbarb"), fnum = document.getElementById("fnum");
- const feat = document.getElementById("recursos"), dw = document.getElementById("devwrap");
- let hw = 0, hh = 0, fAct = -1, mx = 0, my = 0;
- const fsize = () => { hw = dw.clientWidth / 2; hh = dw.clientHeight / 2; };
- fsize(); addEventListener("resize", fsize);
- const N = steps.length - 1;
- const fprog = () => { const r = feat.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))) * N; };
- // each scene arrives with its own cube turn
- const TURN = ["left","up","roll","right","down","flip","up","left","roll"];
- const turnKeys = (t) => {
-  const D = (t === "up" || t === "down") ? hh : hw;
-  const o = "50% 50% " + (-D) + "px";
-  const k = {
-   left:  [["rotateY(0deg)","rotateY(-90deg)"],["rotateY(90deg)","rotateY(0deg)"]],
-   right: [["rotateY(0deg)","rotateY(90deg)"],["rotateY(-90deg)","rotateY(0deg)"]],
-   up:    [["rotateX(0deg)","rotateX(90deg)"],["rotateX(-90deg)","rotateX(0deg)"]],
-   down:  [["rotateX(0deg)","rotateX(-90deg)"],["rotateX(90deg)","rotateX(0deg)"]],
-   roll:  [["rotate(0deg) scale(1)","rotate(-40deg) scale(.35)"],["rotate(40deg) scale(.35)","rotate(0deg) scale(1)"]],
-   flip:  [["rotateY(0deg)","rotateY(180deg)"],["rotateY(-180deg)","rotateY(0deg)"]]
-  }[t];
-  return {o: (t === "roll" || t === "flip") ? "50% 50%" : o, out: k[0], inn: k[1], fade: t === "roll"};
- };
- let running = [];
- const turn = (from, to) => {
-  running.forEach(a => a.cancel()); running = [];
-  faces.forEach((f, j) => { f.classList.toggle("vis", j === to || j === from); f.style.transformOrigin = ""; });
-  if (from < 0 || reduce || !faces[to].animate) { faces.forEach((f, j) => f.classList.toggle("vis", j === to)); return; }
-  const back = to < from, T = turnKeys(TURN[back ? from : to]);
-  const outK = back ? T.inn.slice().reverse() : T.out, inK = back ? T.out.slice().reverse() : T.inn;
-  const opt = {duration: 900, easing: "cubic-bezier(.65,0,.25,1)", fill: "both"};
-  const fo = faces[from], fi = faces[to];
-  fo.style.transformOrigin = fi.style.transformOrigin = T.o;
-  running.push(fo.animate(outK.map((tf, n) => ({transform: tf, opacity: T.fade && n ? 0 : 1})), opt));
-  running.push(fi.animate(inK.map((tf, n) => ({transform: tf, opacity: T.fade && !n ? 0 : 1})), opt));
-  running.push(shades[from].animate([{opacity: 0}, {opacity: .8}], opt));
-  running.push(shades[to].animate([{opacity: .8}, {opacity: 0}], opt));
-  running[1].onfinish = () => { faces.forEach((f, j) => { f.classList.toggle("vis", j === to); }); running.forEach(a => a.cancel()); running = []; };
- };
- // each piece of the window turns in too, a different axis per scene
+ const blocks = document.getElementById("blocks");
+ blocks.innerHTML = steps.map(([t, d, k], i) =>
+  '<article class="blk" style="--c:' + P[i] + '"><div class="btext"><div class="bk"><i></i>Peça ' + (i + 1) + " de 9</div><h3>" + t + "</h3><p>" + d + "</p>" + (k ? '<div class="kk">' + k + "</div>" : "") +
+  '</div><div class="bview"><div class="win3" role="img" aria-label="Animação: ' + t + '"><div class="face">' + scenes[i] + '</div><div class="lid"></div></div></div></article>').join("");
+ const blks = [...blocks.children], wins = blks.map(b => b.querySelector(".win3")), bfaces = blks.map(b => b.querySelector(".face")), lids = blks.map(b => b.querySelector(".lid"));
+
  const FLIP = ".tb,.ess i,.hd,.row,.fold,.foot b,.sdots,.nav,.site h4,.site p,.mini3,.cap,.cards div,.ln,.pic,.vid9,.media,.pcw,.cloud,.chips span,.dl,.glance,.pal";
  const PIECE = ["x 90deg","y -90deg","1 1 0 120deg","x -90deg","y 90deg","1 1 0 90deg","x 90deg","y -90deg","x -90deg"];
- const flipIn = (face, i) => {
+ const flipIn = (face, i, delay) => {
   if (reduce || !face.animate) return;
-  [...face.querySelectorAll(FLIP)].forEach((el, k) => {
-   const r = PIECE[i];
-   el.animate([{rotate: r}, {rotate: "0 0 1 0deg"}], {duration: 560, delay: 380 + k * 30, easing: "cubic-bezier(.3,1.35,.5,1)", fill: "backwards"});
-  });
+  [...face.querySelectorAll(FLIP)].forEach((el, k) => el.animate([{rotate: PIECE[i]}, {rotate: "0 0 1 0deg"}], {duration: 560, delay: (delay || 0) + k * 26, easing: "cubic-bezier(.3,1.35,.5,1)", fill: "backwards"}));
  };
- const setF = i => {
-  if (i === fAct) return;
-  const prev = fAct; fAct = i;
-  lis.forEach((e, j) => { e.classList.toggle("on", j === i); e.classList.toggle("done", j < i); });
-  gi.forEach((e, j) => e.classList.toggle("done", j <= i));
-  faces.forEach((e, j) => e.classList.toggle("on", j === i));
-  if (faces[i].getAnimations) faces[i].getAnimations({subtree: true}).forEach(a => { try { a.currentTime = 0; } catch {} });
-  fnum.textContent = "Peça " + (i + 1) + " de 9";
-  feat.style.setProperty("--glow", SC[i]);
-  turn(prev, i);
-  flipIn(faces[i], i);
+ const play = (face, on) => {
+  face.classList.toggle("on", on);
+  if (on && face.getAnimations) face.getAnimations({subtree: true}).forEach(a => { if (a instanceof CSSAnimation) { try { a.currentTime = 0; } catch {} } });
  };
- dw.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = dw.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - .5; my = (e.clientY - r.top) / r.height - .5; });
- dw.addEventListener("pointerleave", () => { mx = my = 0; });
- let tx = 0, ty = 0;
- const ftick = () => {
-  const p = fprog();
-  tx += (mx - tx) * .08; ty += (my - ty) * .08;
-  prism.style.transform = "rotateX(" + (-2 - ty*6) + "deg) rotateY(" + (tx*8) + "deg)";
-  setF(Math.min(N, Math.floor(p + .5)));
-  fbar.style.width = (p / N * 100) + "%";
-  requestAnimationFrame(ftick);
+ // each window arrives with its own cube turn: from the side it faces, from above, from below, a twist, a card flip
+ const ENTER = [
+  ["rotateY(-95deg)", "50% 50% -40cqw"], ["rotateX(90deg)", "50% 50% -30cqw"], ["rotateY(95deg)", "50% 50% -40cqw"],
+  ["rotateX(-90deg)", "50% 50% -30cqw"], ["rotate(-30deg) scale(.4)", "50% 50%"], ["rotateY(180deg)", "50% 50%"],
+  ["rotateY(-95deg)", "50% 50% -40cqw"], ["rotateX(90deg)", "50% 50% -30cqw"], ["rotateY(95deg)", "50% 50% -40cqw"]];
+ const entered = new Set();
+ const enter = i => {
+  const w = wins[i];
+  if (!reduce && w.animate) {
+   const [from, origin] = ENTER[i];
+   w.style.transformOrigin = origin.replace("-40cqw", -w.clientWidth / 2 + "px").replace("-30cqw", -w.clientHeight / 2 + "px");
+   w.animate([{transform: from, opacity: 0, offset: 0}, {opacity: 1, offset: .35}, {transform: "none", opacity: 1}], {duration: 1100, easing: "cubic-bezier(.2,.9,.25,1.05)", fill: "backwards"});
+   lids[i].animate([{opacity: .85}, {opacity: 0}], {duration: 900, easing: "ease-out"});
+  }
+  flipIn(bfaces[i], i, 650);
  };
- requestAnimationFrame(ftick);
- const fio = new IntersectionObserver(es => { if (es[0].isIntersecting && fAct >= 0) flipIn(faces[fAct], fAct); }, {threshold: .35});
- fio.observe(document.getElementById("devwrap"));
- lis.forEach((li, i) => li.querySelector("button").addEventListener("click", () => {
-  const top = feat.getBoundingClientRect().top + scrollY + i / N * (feat.offsetHeight - innerHeight) + 2;
-  scrollTo({top, behavior: reduce ? "auto" : "smooth"});
- }));
+ const bio = new IntersectionObserver(es => es.forEach(e => {
+  const i = blks.indexOf(e.target);
+  if (e.isIntersecting) {
+   e.target.classList.add("in");
+   play(bfaces[i], true);
+   if (!entered.has(i)) { entered.add(i); enter(i); }
+  } else play(bfaces[i], false);
+ }), {threshold: .35});
+ blks.forEach(b => bio.observe(b));
+ // windows lean toward the mouse
+ wins.forEach(w => {
+  const v = w.parentElement;
+  v.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || reduce) return; const r = v.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; w.style.transform = "rotateX(" + (-y * 7) + "deg) rotateY(" + (x * 9) + "deg)"; });
+  v.addEventListener("pointerleave", () => { w.style.transform = ""; });
+ });
+ // ===== fluted glass shader behind the pieces =====
+ const gc = document.getElementById("glass"), g2 = gc.getContext("webgl", {antialias: false});
+ if (g2) {
+  const fs2 = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  vec3 field(vec2 uv){vec3 c=vec3(.07,.024,.17);vec2 a=vec2(r.x/r.y,1.);
+   vec3 cs[4];cs[0]=vec3(.46,.23,.78);cs[1]=vec3(.77,.55,1.);cs[2]=vec3(.44,.94,.76);cs[3]=vec3(1.,.44,.66);
+   for(int i=0;i<4;i++){float k=float(i)+1.;vec2 b=vec2(.5+.38*sin(t*.13*k+k*1.7),.5+.34*cos(t*.11*k+k*2.3));if(i==1)b=mix(b,m,.55);
+    float d=length((uv-b)*a);float w=i==0?.5:.26;c=mix(c,cs[i],exp(-d*d/(w*w))*(i==0?.75:.6));}
+   return c;}
+  void main(){vec2 uv=gl_FragCoord.xy/r;float ribs=r.x/38.;float fx=fract(uv.x*ribs);
+   float off=(fx-.5)*.11;vec3 c=field(vec2(uv.x+off,uv.y+off*.2));
+   c+=pow(1.-abs(fx-.18)*3.,6.)*.10;c*=.82+.18*smoothstep(0.,.25,fx)*smoothstep(1.,.75,fx);
+   c*=1.-.5*length((uv-.5)*vec2(1.,1.3));c+=(h(gl_FragCoord.xy+fract(t))-.5)*.06;gl_FragColor=vec4(c,1.);}`;
+  const mk = (ty, src) => { const o = g2.createShader(ty); g2.shaderSource(o, src); g2.compileShader(o); return o; };
+  const pr2 = g2.createProgram();
+  g2.attachShader(pr2, mk(g2.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}")); g2.attachShader(pr2, mk(g2.FRAGMENT_SHADER, fs2)); g2.linkProgram(pr2);
+  if (g2.getProgramParameter(pr2, g2.LINK_STATUS)) {
+   g2.useProgram(pr2); g2.bindBuffer(g2.ARRAY_BUFFER, g2.createBuffer());
+   g2.bufferData(g2.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), g2.STATIC_DRAW);
+   const lp = g2.getAttribLocation(pr2, "p"); g2.enableVertexAttribArray(lp); g2.vertexAttribPointer(lp, 2, g2.FLOAT, false, 0, 0);
+   const uR2 = g2.getUniformLocation(pr2, "r"), uT2 = g2.getUniformLocation(pr2, "t"), uM2 = g2.getUniformLocation(pr2, "m");
+   let gv = false, gmx = .5, gmy = .5, smx = .5, smy = .5;
+   const sec = document.getElementById("recursos");
+   new IntersectionObserver(e => gv = e[0].isIntersecting).observe(sec);
+   sec.addEventListener("pointermove", e => { const r = sec.getBoundingClientRect(); gmx = (e.clientX - r.left) / r.width; gmy = 1 - (e.clientY - r.top) / r.height; });
+   const gsize = () => { const d = Math.min(devicePixelRatio, 1.5) * .6; gc.width = gc.clientWidth * d; gc.height = gc.clientHeight * d; g2.viewport(0, 0, gc.width, gc.height); };
+   gsize(); addEventListener("resize", gsize);
+   const gl2 = now => {
+    if (gv) { smx += (gmx - smx) * .05; smy += (gmy - smy) * .05; g2.uniform2f(uR2, gc.width, gc.height); g2.uniform1f(uT2, reduce ? 10 : now / 1000); g2.uniform2f(uM2, smx, smy); g2.drawArrays(g2.TRIANGLES, 0, 3); }
+    if (!reduce) requestAnimationFrame(gl2);
+   };
+   requestAnimationFrame(gl2);
+  }
+ }
  const L = LOGO.flat();
  const icons = [["Cubo","logo-cubo.svg"],["Cubo LGBTQIAPN+","logo-pride.svg"],["Sapinho","icone-frog.svg"],["Gatinho","icone-cat.svg"],["Cachorrinho","icone-dog.svg"]];
  document.getElementById("icons").innerHTML = icons.map(([n, f]) => '<figure><div class="g"><img src="assets/' + f + '" width="44" height="44" alt=""></div><figcaption>' + n + "</figcaption></figure>").join("");
- document.getElementById("mini").innerHTML = L.map((c, i) => '<i style="--c:' + c + ';--d:' + i + '"></i>').join("");
+ // ===== final cube: plays by itself until you grab it; drag a piece to turn its layer, drag the empty space to spin =====
+ {
+  const mc = document.getElementById("mcube"), mini = document.getElementById("mini"), mstat = document.getElementById("mstat");
+  mc.innerHTML = html;
+  const mels = [...mc.children];
+  const NRM = {front:[0,0,1], back:[0,0,-1], right:[1,0,0], left:[-1,0,0], top:[0,-1,0], bottom:[0,1,0]};
+  const fnames = FACES.map(f => f[0]);
+  let mstate = base, mq = [], mv = null, mt0 = 0, mdur = 420, hold = 0, vis2 = false, user = false, hist = [];
+  let ay = -35, ax = -24, drag = null, turnDrag = null;
+  const AXS = ["x", "y", "z"];
+  const plan = () => {
+   const seq = [];
+   while (seq.length < 7) { const m = {a: AXS[Math.floor(Math.random()*3)], l: [-1, 0, 1][Math.floor(Math.random()*3)], d: Math.random() < .5 ? 1 : -1}; const p = seq[seq.length-1]; if (p && p.a === m.a && p.l === m.l) continue; seq.push(m); }
+   return seq.concat(seq.slice().reverse().map(m => ({a: m.a, l: m.l, d: -m.d})));
+  };
+  const solved = () => mstate.every((m, j) => Math.abs(m.m41 - base[j].m41) < .01 && Math.abs(m.m42 - base[j].m42) < .01 && Math.abs(m.m43 - base[j].m43) < .01 && Math.abs(m.m11 - 1) < .01 && Math.abs(m.m22 - 1) < .01 && Math.abs(m.m33 - 1) < .01);
+  const status = () => { if (mstat) mstat.textContent = !user ? "Esquerdo gira a camada, direito gira o cubo" : solved() ? "Resolvido! Isso é o Liz." : hist.length + " movimentos"; };
+  const commit = m => { mstate = apply(mstate, m, 90 * m.d); if (m.undo) hist.pop(); else hist.push(m); if (solved()) hist = []; status(); };
+  const view = () => new DOMMatrix().rotate(ax, 0, 0).rotate(0, ay, 0);
+  const toScreen = v => { const p = view().transformPoint(new DOMPoint(v[0], v[1], v[2], 0)); return [p.x, p.y]; };
+  const finishMv = () => { if (mv) { if (mv.to) commit(mv); mv = null; } };
+  const takeOver = () => { if (!user) { user = true; mq = []; finishMv(); hist = hist.slice(); mini.classList.add("user"); status(); } };
+  new IntersectionObserver(e => vis2 = e[0].isIntersecting).observe(mini);
+  // botão direito gira o cubo sem abrir o menu do navegador (mesmo se soltar fora do cubo)
+  let noMenu = false;
+  mini.addEventListener("contextmenu", e => e.preventDefault());
+  addEventListener("contextmenu", e => { if (noMenu) { e.preventDefault(); noMenu = false; } }, true);
+  mini.addEventListener("pointerdown", e => {
+   e.preventDefault();
+   if (e.button === 2) { noMenu = true; setTimeout(() => noMenu = false, 15000); }
+   mini.setPointerCapture(e.pointerId);
+   const st = e.target.closest(".st"), cb = e.target.closest(".cubie");
+   if (st && cb && e.button !== 2) { // botão esquerdo (ou toque) gira camadas; o direito só gira o cubo inteiro
+    takeOver(); finishMv();
+    const j = mels.indexOf(cb), fi = [...cb.children].indexOf(st), n0 = NRM[fnames[fi]];
+    const np = mstate[j].transformPoint(new DOMPoint(n0[0], n0[1], n0[2], 0));
+    const n = [np.x, np.y, np.z].map(Math.round);
+    turnDrag = {x: e.clientX, y: e.clientY, j, n, axis: null};
+   } else drag = {x: e.clientX, y: e.clientY, ay, ax};
+  });
+  mini.addEventListener("pointermove", e => {
+   if (drag) { ay = drag.ay + (e.clientX - drag.x) * .5; ax = Math.max(-80, Math.min(80, drag.ax - (e.clientY - drag.y) * .4)); return; }
+   if (!turnDrag) return;
+   const T = turnDrag, dx = e.clientX - T.x, dy = e.clientY - T.y;
+   if (!T.axis) {
+    if (Math.hypot(dx, dy) < 10) return;
+    // the two directions you can push a piece across its face; pick the one closest to the drag
+    const cand = [[1,0,0],[0,1,0],[0,0,1]].filter(v => Math.abs(v[0]*T.n[0] + v[1]*T.n[1] + v[2]*T.n[2]) < .5);
+    let best = null, bs = 0;
+    cand.forEach(t => { const s = toScreen(t), len = Math.hypot(s[0], s[1]) || 1, d = (s[0]*dx + s[1]*dy) / len / Math.hypot(dx, dy); if (Math.abs(d) > Math.abs(bs)) { bs = d; best = {t, s: [s[0]/len, s[1]/len]}; } });
+    if (!best) return;
+    const t = best.t, n = T.n, a = [n[1]*t[2] - n[2]*t[1], n[2]*t[0] - n[0]*t[2], n[0]*t[1] - n[1]*t[0]];
+    const ai = a.findIndex(v => v !== 0);
+    T.axis = {a: AXS[ai], sgn: a[ai], l: coord(mstate[T.j], AXS[ai]), dir: best.s};
+   }
+   const sz = mels[0].offsetWidth || 48;
+   T.deg = Math.max(-110, Math.min(110, (dx*T.axis.dir[0] + dy*T.axis.dir[1]) / (sz * 2.2) * 90)) * T.axis.sgn;
+  });
+  const end = () => {
+   drag = null;
+   if (!turnDrag) return;
+   const T = turnDrag; turnDrag = null;
+   if (!T.axis) return;
+   const d = Math.abs(T.deg || 0) > 30 ? Math.sign(T.deg) : 0;
+   mv = {a: T.axis.a, l: T.axis.l, d: d || 1, from: T.deg || 0, to: 90 * d, live: true}; mt0 = performance.now(); mdur = 220;
+  };
+  mini.addEventListener("pointerup", end); mini.addEventListener("pointercancel", end);
+  const queue = (moves, dur) => { takeOver(); mq = moves; mdur = dur; };
+  document.getElementById("mshuf").addEventListener("click", () => { takeOver(); finishMv(); const s = []; while (s.length < 18) { const m = {a: AXS[Math.floor(Math.random()*3)], l: [-1, 0, 1][Math.floor(Math.random()*3)], d: Math.random() < .5 ? 1 : -1}; const p = s[s.length-1]; if (p && p.a === m.a && p.l === m.l) continue; s.push(m); } queue(s, 160); });
+  document.getElementById("msolve").addEventListener("click", () => { takeOver(); finishMv(); if (!hist.length) return; queue(hist.slice().reverse().map(m => ({a: m.a, l: m.l, d: -m.d, undo: true})), Math.max(90, Math.min(200, 4000 / hist.length))); });
+  const mtick = now => {
+   if (vis2) {
+    let ms = mstate;
+    if (turnDrag && turnDrag.axis) {
+     const R = rot(turnDrag.axis.a, turnDrag.deg || 0);
+     ms = mstate.map(m => coord(m, turnDrag.axis.a) === turnDrag.axis.l ? R.multiply(m) : m);
+    } else {
+     if (!mv && now > hold && !reduce) {
+      if (!mq.length && !user) mq = plan();
+      if (mq.length) { mv = mq.shift(); mv.from = 0; mv.to = 90 * mv.d; mt0 = now; if (!user) mdur = 420; }
+     }
+     if (mv) {
+      const t = Math.min(1, (now - mt0) / mdur), deg = mv.from + (mv.to - mv.from) * ease(t), R = rot(mv.a, deg);
+      ms = mstate.map(m => coord(m, mv.a) === mv.l ? R.multiply(m) : m);
+      if (t >= 1) { if (mv.to) commit(mv); ms = mstate; mv = null; hold = now + (user ? 0 : (mq.length ? 60 : 1800)); if (!user && !mq.length) hist = []; }
+     }
+     if (!drag && !user && !reduce) ay += .25;
+    }
+    const sz = mels[0].offsetWidth || 48;
+    ms.forEach((m, j) => { const q = DOMMatrix.fromMatrix(m); q.m41 *= sz*1.04; q.m42 *= sz*1.04; q.m43 *= sz*1.04; mels[j].style.transform = q.toString(); });
+    mc.style.transform = "rotateX(" + ax + "deg) rotateY(" + ay + "deg)";
+   }
+   requestAnimationFrame(mtick);
+  };
+  status();
+  requestAnimationFrame(mtick);
+ }
 
  // memória: Liz x Zen
  const mem = [["1 aba", 775, 1375, "10–12", "15"], ["5 abas", 1385, 2275, "15", "25"]];
@@ -877,21 +966,23 @@ cd ../b/firefox
  tabs.forEach((b, i) => { b.addEventListener("click", () => show(i)); b.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = (i + d + 3) % 3; tabs[n].focus(); show(n); } }); });
 
  const news = [
+  ["1.3.5", "dez 2026", ["O aviso de versão nova aparece num cartão no canto inferior direito, com “Reiniciar e atualizar” e “Ver novidades”.", "Depois de atualizar, a aba de novidades abre sozinha."]],
+  ["1.3.4", "dez 2026", ["Introdução na primeira abertura: boas-vindas com o cubo girando, depois tema, cor, abas na vertical ou horizontal e ícone do navegador."]],
+  ["1.3.3", "dez 2026", ["Os ícones do Liz (cubo, cubo LGBTQIAPN+, sapinho, gatinho e cachorrinho) em Configurações › Aparência › Mais ícones.", "Sem logos do Firefox ou da Mozilla: tudo virou o cubo do Liz.", "Abas na horizontal voltam a ter uma fileira só."]],
   ["1.3.2", "dez 2026", ["O atualizador já vem apontando para as Releases do GitHub.", "Comparação de memória com o Zen: cerca de 40% menos RAM com as mesmas páginas.", "A caixa de pesquisa voltou a mostrar “Pesquisar no Google”."]],
-  ["1.3.1", "dez 2026", ["Dá para fechar a última “Nova aba” de um espaço e deixar o espaço vazio.", "A lista da pasta fechada (ao passar o mouse) mostra a pesquisa e há quanto tempo."]],
-  ["1.3.0", "dez 2026", ["Versão para Linux (x86_64), com install.sh sem sudo.", "Espiada: Alt + clique num link abre a página num cartão.", "Renomear aba, voltar ao endereço fixado nos Essenciais e controle de mídia na barra lateral.", "Atalhos do Zen e Ctrl+Tab na ordem de uso.", "Releases automáticas no GitHub para Windows e Linux."]],
-  ["1.2", "dez 2026", ["Barra lateral no estilo do Zen: menu ⋯, modo compacto, painel do site e menu do espaço.", "Biblioteca com mídia, downloads, favoritos, espaços e histórico.", "Rodapé com Biblioteca e “+” (nova aba, pasta ou espaço)."]],
-  ["1.1", "", ["Conta na barra lateral, caixa de pesquisa (Ctrl+T), botão de repouso, atualizador automático e Sync de espaços."]],
-  ["1.0", "", ["Primeira versão com o motor Gecko: espaços, Essenciais, pastas, menu do cubo e visual roxo."]]
+  ["1.3.0", "dez 2026", ["Versão para Linux (x86_64), com install.sh sem sudo.", "Espiada: Alt + clique num link abre a página num cartão.", "Renomear aba, controle de mídia na barra lateral e atalhos do Zen."]]
  ];
  document.getElementById("news").innerHTML = news.map(([v, d, items], k) =>
-  "<details" + (k === 0 ? " open" : "") + "><summary>Versão " + v + " <span>" + d + "</span></summary><ul>" + items.map(x => "<li>" + x + "</li>").join("") + "</ul></details>").join("");
+  "<details" + (k === 0 ? " open" : "") + "><summary>Versão " + v + " <span>" + d + "</span></summary><ul>" + items.map(x => "<li>" + x + "</li>").join("") + "</ul></details>").join("")
+  + '<a class="allpn" href="patchnotes.html">Ver todas as patch notes e downloads de cada versão</a>';
 
  // ===== reveal on scroll, nav, magnetic buttons, copy =====
  const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } }), {threshold:.15});
  $$(".reveal").forEach((e, i) => { e.style.transitionDelay = (i % 3) * 70 + "ms"; ro.observe(e); });
  const top = document.getElementById("top");
- addEventListener("scroll", () => top.classList.toggle("small", scrollY > 60), {passive:true});
+ const heroEl = document.getElementById("hero");
+ const navState = () => { top.classList.toggle("small", scrollY > 60); top.classList.toggle("gone", heroEl.getBoundingClientRect().bottom < 140 && !top.matches(":focus-within")); };
+ addEventListener("scroll", navState, {passive:true}); navState();
  $$(".mag").forEach(b => {
   b.addEventListener("pointermove", e => {
    if (reduce || e.pointerType !== "mouse") return;
@@ -905,6 +996,46 @@ cd ../b/firefox
   try { await navigator.clipboard.writeText(txt); e.target.textContent = "Copiado"; } catch { e.target.textContent = "Selecione e copie"; }
   setTimeout(() => e.target.textContent = "Copiar", 1800);
  });
+}
+</script>
+<script>
+// ícone do menu: cubo 2D que gira camadas (fileiras e colunas deslizam) e depois se resolve
+{
+ const C = ["#c48cff","#a971ec","#8f56da","#a971ec","#8f56da","#753bc8","#8f56da","#753bc8","#5b21b6"];
+ const ST = 8, box = document.querySelector(".brand .lz");
+ if (box) {
+  let g = C.slice();
+  const cell = (i, x, y) => { const e = document.createElement("i"); e.style.left = x * ST + "px"; e.style.top = y * ST + "px"; e.style.setProperty("--c", g[i]); return e; };
+  const draw = () => { box.innerHTML = ""; for (let i = 0; i < 9; i++) box.appendChild(cell(i, i % 3, i / 3 | 0)); };
+  draw();
+  // m = [eixo "r" (fileira) ou "c" (coluna), índice, sentido ±1]
+  const turn = ([ax, k, d]) => new Promise(done => {
+   const idx = [0, 1, 2].map(j => ax === "r" ? k * 3 + j : j * 3 + k);
+   const els = [...box.children];
+   const out = idx[d > 0 ? 2 : 0], at = d > 0 ? -1 : 3;
+   const gh = cell(out, ax === "r" ? at : k, ax === "r" ? k : at); box.appendChild(gh);
+   const tf = ax === "r" ? "translateX(" + d * ST + "px)" : "translateY(" + d * ST + "px)";
+   const an = [...idx.map(i => els[i]), gh].map(e => e.animate([{transform: "none"}, {transform: tf}], {duration: 380, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards"}));
+   an[0].finished.then(() => {
+    const v = idx.map(i => g[i]);
+    idx.forEach((i, j) => g[i] = v[(j - d + 3) % 3]);
+    draw(); done();
+   });
+  });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const loop = async () => {
+   await wait(600);
+   for (;;) {
+    const ms = [];
+    for (let n = 0; n < 4; n++) { let m; do m = [Math.random() < .5 ? "r" : "c", Math.random() * 3 | 0, Math.random() < .5 ? 1 : -1]; while (ms.length && ms[ms.length - 1][0] === m[0] && ms[ms.length - 1][1] === m[1]); ms.push(m); }
+    for (const m of ms) { await turn(m); await wait(140); }
+    await wait(900);
+    for (const m of ms.reverse()) { await turn([m[0], m[1], -m[2]]); await wait(140); }
+    await wait(1600);
+   }
+  };
+  loop(); // ícone pequeno: anima mesmo com "reduzir movimento"
+ }
 }
 </script>
 </body>
