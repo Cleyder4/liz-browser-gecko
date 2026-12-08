@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: LizBrowser.LizBrowser
+PackageVersion: 1.4.1
+InstallerLocale: pt-BR
+InstallerType: nullsoft
+Scope: machine
+InstallModes:
+- interactive
+- silent
+InstallerSwitches:
+  Silent: /S /PreventRebootRequired=true
+  SilentWithProgress: /S /PreventRebootRequired=true
+  InstallLocation: /InstallDirectoryPath="<INSTALLPATH>"
+  Custom: /DesktopShortcut=false
+UpgradeBehavior: install
+Protocols:
+- http
+- https
+FileExtensions:
+- htm
+- html
+- pdf
+- shtml
+- svg
+- webp
+- xht
+- xhtml
+ProductCode: Liz Browser Gecko 161.0.1 (x64 pt-BR)
+ReleaseDate: 2026-12-08
+AppsAndFeaturesEntries:
+- DisplayName: Liz Browser Gecko (x64 pt-BR)
+  Publisher: Mozilla
+  DisplayVersion: 161.0.1
+  ProductCode: Liz Browser Gecko 161.0.1 (x64 pt-BR)
+InstallationMetadata:
+  DefaultInstallLocation: '%ProgramFiles%\Liz Browser Gecko'
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/liz-browser/liz-browser.github.io/releases/download/v1.4.1/liz-gecko-1.4.1-windows-x64-setup.exe
+  InstallerSha256: 674E00C6B6A9530E5F915811FC5EB2FED568D6347A5DBD4CDF584C3A6F77E54F
+ManifestType: installer
+ManifestVersion: 1.28.0
