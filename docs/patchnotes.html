@@ -329,7 +329,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
  };
  const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
  // Instaladores já publicados nas Releases (atualizar a cada versão nova). Se a API do GitHub responder, ela manda.
- const KNOWN = {"1.4.1": {win: 1}, "1.4.0": {win: 1, lin: 1}, "1.3.9": {win: 1}, "1.3.7": {win: 1}, "1.3.6": {win: 1}, "1.3.4": {win: 1}};
+ const KNOWN = {"1.4.1": {win: 1, lin: 1}, "1.4.0": {win: 1, lin: 1}, "1.3.9": {win: 1}, "1.3.7": {win: 1}, "1.3.6": {win: 1}, "1.3.4": {win: 1}};
  const asset = (v, k) => gh + "/releases/download/v" + v + "/liz-gecko-" + v + (k === "win" ? "-windows-x64-setup.exe" : "-linux-x86_64.tar.xz");
  const dlIcon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';
  let notes = [], rels = {}, srcTxt = "";
