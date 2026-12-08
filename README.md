@@ -40,7 +40,7 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 - **Abas na vertical ou na horizontal**: o Liz tem os dois painéis, e o Zen só tem o vertical. Na horizontal fica tudo numa fileira no alto: espaços, Essenciais, abas, Biblioteca, conta, extensões e menu. Troque na introdução ou em *Configurações › Geral › Layout do navegador*.
 - **Espaços**: grupos de abas com nome e cor; `Alt+1..9`, `Ctrl+Alt+Q/E`, `Ctrl+Alt+←/→` ou `Ctrl + roda do mouse` na barra lateral para trocar.
 - **Essenciais**: abas fixadas em grade, iguais em todos os espaços; botão direito → *Voltar ao endereço fixado*.
-- **Pastas** (grupos de abas) com ícone, mover entre espaços, arrastar.
+- **Pastas** (grupos de abas) com ícone, mover entre espaços, arrastar. Como no Zen, a pasta continua lá mesmo vazia, até você excluir.
 - **Modo compacto** (`Ctrl+Alt+C`): a barra lateral some e aparece ao passar o mouse na borda; clique no botão para fixar.
 - **Espiada (Glance)**: `Alt + clique` num link abre a página num cartão por cima da atual. `Esc` fecha; dá para abrir como aba ou dividir a tela.
 - **Biblioteca** (canto inferior): mídia, downloads, favoritos, espaços e histórico.
