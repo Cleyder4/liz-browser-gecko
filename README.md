@@ -94,7 +94,7 @@ O motor do Firefox já tem partes centrais em Rust (Stylo para o CSS, WebRender 
 
 ## Site
 
-O Liz tem um site próprio: **[cleyder4.github.io/liz-browser-gecko](https://cleyder4.github.io/liz-browser-gecko/)**. Lá estão o download para Windows e Linux, os recursos explicados com animações, a comparação de memória com o Zen e as [patch notes](https://cleyder4.github.io/liz-browser-gecko/patchnotes.html) de todas as versões.
+O Liz tem um site próprio: **[Site do Liz](https://cleyder4.github.io/liz-browser-gecko/)**. Lá estão o download para Windows e Linux, os recursos explicados com animações, a comparação de memória com o Zen e as [patch notes](https://cleyder4.github.io/liz-browser-gecko/patchnotes.html) de todas as versões.
 
 <p align="center">
   <a href="https://cleyder4.github.io/liz-browser-gecko/"><img src="docs/assets/site-inicio.png" alt="Página inicial do site do Liz, com o cubo mágico em 3D" width="90%"></a>
