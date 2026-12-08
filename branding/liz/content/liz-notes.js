@@ -4,6 +4,31 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.2', date: 'dezembro de 2026',
+    summary: 'Espaços e pastas ainda mais parecidos com os do Zen: criar espaço na barra lateral, menu completo do espaço, pastas novas e arrastar abas para pastas fechadas.',
+    new: [
+      '<b>Criar um espaço</b> como no Zen: o painel ocupa a barra lateral, com nome, cor, perfil e tema',
+      '<b>Bolinhas dos espaços</b> no rodapé, entre a Biblioteca e o "+"',
+      'Menu do espaço como o do Zen: <b>Definir perfil</b>, <b>Compartilhar espaço</b>, <b>Regras de direcionamento</b> e <b>Nova pasta</b>',
+      'Botão <b>⋯</b> no nome da pasta, com <b>Excluir pasta</b> e o resto do menu',
+    ],
+    better: [
+      '<b>Pastas com o visual do Zen</b>: ícone de contorno maior, na cor do espaço',
+      'Arraste uma aba para uma <b>pasta fechada</b> e ela entra sem precisar abrir a pasta',
+      'Abas novas vão <b>para baixo</b>, abaixo de "Nova aba", e as pastas ficam em cima, como no Zen',
+      'A pasta abre e fecha clicando em <b>qualquer lugar da linha</b>',
+      'O cabeçalho do espaço mostra a <b>setinha</b> e o ⋯ ao passar o mouse',
+      'Pasta vazia fica <b>fechada</b>, e Nova pasta nasce vazia, sem abrir aba junto',
+      'Modo compacto: sem nenhuma aba, ou com um menu aberto, a <b>barra lateral fica aberta</b>',
+    ],
+    fix: [
+      'Não dava para excluir o espaço quando só havia um',
+      'O botão ⋯ do espaço não fechava o menu ao clicar de novo',
+      'O botão direito recolhia a barra lateral no modo compacto',
+      'A pasta arrastada ficava longe do mouse',
+    ],
+  },
+  {
     v: '1.4.1', date: 'dezembro de 2026',
     summary: 'Pastas e espaços funcionando como no Zen: pasta vazia não some mais, e o espaço Novidades foi embora.',
     new: [],

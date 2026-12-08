@@ -920,7 +920,7 @@ tab-group[liz-other-space] {
   pointer-events: none;
   transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease;
 }
-:root[liz-compact]:is([liz-compact-hold], [liz-compact-show], :has(#urlbar[focused], #urlbar[open])) #browser > #sidebar-container {
+:root[liz-compact]:is([liz-compact-hold], [liz-compact-show], [liz-compact-empty], [liz-sc-open], :has(#urlbar[focused], #urlbar[open])) #browser > #sidebar-container {
   opacity: 1;
   transform: none;
   pointer-events: auto;
@@ -1700,3 +1700,381 @@ tab.tabbrowser-tab[liz-empty] {
 
 /* 1.4.1: aba escondida que segura uma pasta vazia (como no Zen) */
 tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
+
+/* 1.4.2: botao "..." no nome da pasta (aparece ao passar o mouse, como no Zen) */
+:root[liz] #tabbrowser-tabs tab-group .tab-group-label-container:not([dragtarget]) {
+  position: relative;
+}
+.liz-folder-more {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+.liz-folder-more img {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+.liz-folder-more:hover {
+  background: var(--tab-hover-background-color, rgba(255, 255, 255, 0.1));
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label-container:hover .liz-folder-more {
+  display: flex;
+}
+
+/* 1.4.2: painel "Criar um espaco", como no Zen */
+#liz-space-creator {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 18px 12px 12px;
+  background: var(--sidebar-background-color, light-dark(#f3f0f7, #1c1b22));
+  color: var(--toolbar-color, light-dark(#1c1b22, #fbfbfe));
+  font: menu;
+  font-size: 13px;
+  animation: liz-sc-in 0.18s ease-out both;
+}
+#liz-space-creator.liz-sc-card {
+  top: 60px;
+  left: 12px;
+  width: 320px;
+  height: 460px;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+}
+@keyframes liz-sc-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+#liz-space-creator .liz-sc-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+#liz-space-creator h2 {
+  margin: 40px 0 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+#liz-space-creator p {
+  margin: 0 0 20px;
+  text-align: center;
+  opacity: 0.6;
+  line-height: 1.35;
+}
+#liz-space-creator .liz-sc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: none;
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.05));
+  color: inherit;
+  font: inherit;
+}
+#liz-space-creator .liz-sc-theme {
+  justify-content: center;
+  cursor: pointer;
+}
+#liz-space-creator .liz-sc-theme:hover,
+#liz-space-creator .liz-sc-cancel:hover {
+  background: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.09));
+}
+#liz-space-creator .liz-sc-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px dashed light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+#liz-space-creator .liz-sc-icon::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--c);
+}
+#liz-space-creator .liz-sc-name {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+#liz-space-creator .liz-sc-colors {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.05));
+}
+#liz-space-creator .liz-sc-colors[hidden] {
+  display: none;
+}
+#liz-space-creator .liz-sc-swatch {
+  aspect-ratio: 1;
+  min-height: 26px;
+  border-radius: 7px;
+  border: 2px solid transparent;
+  background: var(--c);
+  cursor: pointer;
+  padding: 0;
+}
+#liz-space-creator .liz-sc-swatch[sel] {
+  border-color: light-dark(#1c1b22, #fff);
+}
+#liz-space-creator .liz-sc-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#liz-space-creator .liz-sc-foot button {
+  min-height: 40px;
+  border-radius: 10px;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  color: inherit;
+  background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.07));
+}
+#liz-space-creator .liz-sc-create:not([disabled]) {
+  background: var(--liz-space-color, #a855f7);
+  color: #fff;
+  font-weight: 600;
+}
+#liz-space-creator .liz-sc-create[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 1.4.2: bolinhas dos espacos no rodape, entre a Biblioteca e o "+", como no Zen */
+.liz-space-footer > .liz-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.liz-space-footer > .liz-dots[hidden] {
+  display: none;
+}
+.liz-space-footer > .liz-dots > .liz-space-dot {
+  display: grid !important;
+  place-items: center;
+  width: 20px !important;
+  height: 24px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+}
+.liz-space-footer > .liz-dots > .liz-space-dot > .liz-space-sq {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: light-dark(rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.4)) !important;
+  transition: transform 0.15s, background 0.15s;
+}
+.liz-space-footer > .liz-dots > .liz-space-dot:hover > .liz-space-sq {
+  transform: scale(1.3);
+}
+.liz-space-footer > .liz-dots > .liz-space-dot[selected] > .liz-space-sq {
+  width: 7px !important;
+  height: 7px !important;
+  background: light-dark(#1c1b22, #fff) !important;
+}
+.liz-space-footer > .liz-dots > .liz-space-dot[dragover] {
+  background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)) !important;
+}
+/* pasta fechada recebendo uma aba arrastada */
+:root[liz] #tabbrowser-tabs tab-group .tab-group-label-container[liz-drop] .tab-group-label-hover-highlight {
+  background: color-mix(in srgb, var(--liz-space-color, #a855f7) 30%, transparent) !important;
+  outline: 1px solid var(--liz-space-color, #a855f7);
+}
+
+/* 1.4.2: lista como a do Zen: pastas em cima, depois "Limpar" + "Nova aba", e as abas soltas embaixo */
+:root[liz] #tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > tab-group {
+  order: 0;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > #tabbrowser-arrowscrollbox-periphery {
+  order: 1;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > .tabbrowser-tab {
+  order: 2;
+}
+/* a pasta abre e fecha clicando em qualquer ponto da linha, nao so no nome */
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label {
+  align-self: stretch !important;
+  max-width: none !important;
+}
+/* sem o "+2" do Firefox na pasta fechada (o Zen nao mostra) */
+:root[liz] #tabbrowser-tabs[orient="vertical"] tab-group .tab-group-overflow-count-container {
+  display: none !important;
+}
+/* arrastando uma aba para cima de uma pasta: a pasta abre o icone e aparece a linha com bolinha (como no Zen) */
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label-container[liz-drop] .tab-group-label::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23c084fc' d='M1 1h4v1H1zM0 2h6v1H0zM0 3h12v1H0zM0 4h1v6H0zM1 9h9v1H1z'/%3E%3Cpath fill='%237c3aed' d='M2 5h10v1H2zM2 6h9v1H2zM1 7h9v2H1z'/%3E%3C/svg%3E") !important;
+  transform: scale(1.18) rotate(-6deg);
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"] tab-group .tab-group-label-container[liz-drop]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px 6px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: light-dark(#1c1b22, #fff);
+  pointer-events: none;
+  animation: liz-drop-line 0.15s ease-out both;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"] tab-group .tab-group-label-container[liz-drop]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4px;
+  bottom: -4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 2px solid light-dark(#1c1b22, #fff);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes liz-drop-line {
+  from { transform: scaleX(0.3); opacity: 0; }
+}
+
+/* 1.4.2: pasta com o desenho do Zen: icone de contorno na cor do texto, aberto quando a pasta abre */
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label {
+  font-weight: 400 !important;
+  font-size: 1.05em;
+  padding-inline-start: 32px !important;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label::before {
+  inset-inline-start: 7px !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -9px !important;
+  image-rendering: auto !important;
+  background: no-repeat center / 18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='context-stroke' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2h9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z'/%3E%3C/svg%3E") !important;
+  -moz-context-properties: stroke;
+  stroke: currentColor;
+  opacity: 0.9;
+  transform: none !important;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group:not([collapsed]) .tab-group-label::before,
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label-container[liz-drop] .tab-group-label::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='context-stroke' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17V6.5A1.5 1.5 0 0 1 4.5 5h4l2 2h7A1.5 1.5 0 0 1 19 8.5V10'/%3E%3Cpath d='M3.4 18.2 5.8 11a1.5 1.5 0 0 1 1.4-1h13.1a1 1 0 0 1 .95 1.3l-2.1 6.3a1.5 1.5 0 0 1-1.4 1H4.5a1.2 1.2 0 0 1-1.1-.4z'/%3E%3C/svg%3E") !important;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label-container[liz-drop] .tab-group-label::before {
+  transform: scale(1.12) !important;
+  opacity: 1;
+}
+/* pasta um pouco maior, com o contorno na cor do tema (a cor do espaco) */
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label {
+  padding-inline-start: 36px !important;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label::before {
+  inset-inline-start: 6px !important;
+  width: 22px !important;
+  height: 22px !important;
+  margin-top: -11px !important;
+  background-size: 22px 22px !important;
+  stroke: var(--liz-space-color, #a855f7) !important;
+  opacity: 1 !important;
+}
+
+/* 1.4.2: cabecalho do espaco como no Zen: so o icone e o nome; ao passar o mouse aparece o fundo,
+   a setinha (no lugar do icone) e o "..." */
+.liz-space-header {
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.liz-space-header:is(:hover, [menu-open]) {
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06));
+}
+#tabbrowser-tabs[expanded] .liz-space-header .liz-chev {
+  display: none;
+}
+#tabbrowser-tabs[expanded] .liz-space-header:is(:hover, [menu-open], [collapsed]) .liz-chev {
+  display: inline-flex;
+}
+#tabbrowser-tabs[expanded] .liz-space-header:is(:hover, [menu-open], [collapsed]) #liz-space-icon {
+  display: none;
+}
+#tabbrowser-tabs[expanded] .liz-space-header #liz-space-more {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+#tabbrowser-tabs[expanded] .liz-space-header:is(:hover, [menu-open]) #liz-space-more {
+  opacity: 1;
+}
+#tabbrowser-tabs[expanded] .liz-space-header #liz-space-icon {
+  margin-inline: 5px 2px;
+}
+
+/* 1.4.2: o painel "Criar um espaco" ocupa a barra lateral inteira, como no Zen */
+#liz-space-creator.liz-sc-side {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 18px 10px 10px;
+  background: inherit;
+  background-color: var(--sidebar-background-color, light-dark(#ece6f6, #1b1722));
+}
+:root[liz-compact] #liz-space-creator.liz-sc-side {
+  background-color: light-dark(#ece6f6, #1b1722);
+}
+#liz-space-creator .liz-sc-profile {
+  justify-content: space-between;
+  padding-inline: 10px 4px;
+}
+#liz-space-creator .liz-sc-profile-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08));
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#liz-space-creator .liz-sc-profile-btn:hover {
+  background: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.14));
+}

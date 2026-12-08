@@ -6,13 +6,13 @@
   <a href="../../releases/latest"><img alt="Baixar" src="https://img.shields.io/badge/baixar-Windows%20%7C%20Linux-a855f7?style=for-the-badge"></a>
   <img alt="Motor" src="https://img.shields.io/badge/motor-Gecko%20161-8f56da?style=for-the-badge">
   <img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-MPL%202.0-5b21b6?style=for-the-badge">
-  <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-c48cff?style=for-the-badge">
+  <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-41-c48cff?style=for-the-badge">
 </p>
 
 <p align="center">
-  Navegador baseado no Firefox, com a barra lateral no estilo do Zen, ou com as abas na horizontal (o Zen não tem).<br>
-  Espaços, Essenciais, pastas, espiada, modo compacto e uma caixa de pesquisa para tudo.<br>
-  Em português do Brasil, sem telemetria, para <b>Windows</b> e <b>Linux</b>.
+  Um navegador baseado no Firefox para quem vive com muitas abas abertas.<br>
+  Barra lateral no estilo do Zen (ou abas na horizontal, que o Zen não tem), com espaços, Essenciais, pastas, espiada e modo compacto.<br>
+  Leve, sem telemetria, em 41 idiomas (português do Brasil por padrão), para <b>Windows</b> e <b>Linux</b>.
 </p>
 
 <p align="center"><a href="https://liz-browser.github.io/"><b>Site do Liz</b></a> · <a href="../../releases/latest">Baixar</a> · <a href="https://liz-browser.github.io/patchnotes.html">Patch notes</a></p>
@@ -34,14 +34,22 @@ Vá em **[Releases](../../releases)** e baixe:
 
 O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Linux isso funciona quando ele foi instalado pelo `install.sh` (pasta do seu usuário).
 
+## Por que o Liz
+
+- **Organiza as abas por assunto.** Cada espaço tem as suas abas e pastas; os sites que você mais usa ficam nos Essenciais, sempre à mão.
+- **Gasta menos memória.** Usa o mesmo motor do Zen com cerca de 40% menos RAM nas mesmas páginas (veja [Desempenho](#desempenho)).
+- **Não te vigia.** Sem telemetria, sem Pocket, sem IA local e sem sugestões patrocinadas.
+- **É livre.** Código aberto (MPL 2.0), feito sobre o Firefox sem mexer no código C++/Rust dele.
+
 ## O que o Liz tem
 
 - **Introdução** na primeira abertura: tema, cor, abas na vertical ou na horizontal e ícone, com o cubo girando como um cubo mágico.
 - **Abas na vertical ou na horizontal**: o Liz tem os dois painéis, e o Zen só tem o vertical. Na horizontal fica tudo numa fileira no alto: espaços, Essenciais, abas, Biblioteca, conta, extensões e menu. Troque na introdução ou em *Configurações › Geral › Layout do navegador*.
-- **Espaços**: grupos de abas com nome e cor; `Alt+1..9`, `Ctrl+Alt+Q/E`, `Ctrl+Alt+←/→` ou `Ctrl + roda do mouse` na barra lateral para trocar.
+- **Espaços**: grupos de abas com nome e cor. O "+" do rodapé abre o painel *Criar um espaço* na barra lateral, e as bolinhas do rodapé levam a cada espaço. Troque também com `Alt+1..9`, `Ctrl+Alt+Q/E`, `Ctrl+Alt+←/→` ou `Ctrl + roda do mouse` na barra lateral.
+- **Menu do espaço** (⋯ no nome do espaço), como o do Zen: alterar nome, ícone e tema, **definir perfil** (as abas novas do espaço abrem num container do Firefox), descarregar o espaço, **compartilhar** (copia os links das abas), nova pasta e **regras de direcionamento** (sites que sempre abrem naquele espaço).
 - **Essenciais**: abas fixadas em grade, iguais em todos os espaços; botão direito → *Voltar ao endereço fixado*.
-- **Pastas** (grupos de abas) com ícone, mover entre espaços, arrastar. Como no Zen, a pasta continua lá mesmo vazia, até você excluir.
-- **Modo compacto** (`Ctrl+Alt+C`): a barra lateral some e aparece ao passar o mouse na borda; clique no botão para fixar.
+- **Pastas** como as do Zen: ficam em cima das abas, com o ícone na cor do espaço, e abrem ou fecham com um clique na linha. Arraste uma aba para cima de uma pasta fechada e ela entra lá sem abrir a pasta. A pasta continua lá mesmo vazia, até você excluir, e o ⋯ ao lado do nome tem renomear, mover para outro espaço e excluir.
+- **Modo compacto** (`Ctrl+Alt+C`): a barra lateral some e aparece ao passar o mouse na borda; clique no botão para fixar. Ela fica aberta enquanto um menu está aberto e quando o espaço não tem nenhuma aba.
 - **Espiada (Glance)**: `Alt + clique` num link abre a página num cartão por cima da atual. `Esc` fecha; dá para abrir como aba ou dividir a tela.
 - **Biblioteca** (canto inferior): mídia, downloads, favoritos, espaços e histórico.
 - **Paleta** (`Ctrl+T`): pesquise, digite um endereço, troque de aba ou rode um comando.
@@ -50,7 +58,9 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 - **Controle de mídia** no pé da barra lateral quando outra aba está tocando.
 - **Repouso**: botão "−" na aba descarrega da memória; abas paradas há 15 minutos vão para o repouso sozinhas (menos as fixadas, as que tocam som ou usam câmera). Abas em repouso ficam apagadas.
 - **Sync de espaços**: espaços, pastas, abas e Essenciais espelhados entre PCs na mesma Conta Firefox (motor próprio `lizspaces`).
-- Tela dividida, abas verticais, tradução local da página, `Ctrl+Tab` na ordem de uso.
+- **41 idiomas**, os mesmos do Zen: troque em *Configurações › Geral › Idioma*.
+- **Atualização automática**: o Liz avisa quando sai uma versão nova e mostra as novidades depois de atualizar.
+- Tela dividida, tradução local da página, `Ctrl+Tab` na ordem de uso.
 
 ## Desempenho
 
@@ -184,11 +194,12 @@ O Liz não mexe no código C++/Rust do Firefox: ele entra como uma marca (`brows
 
 ## Lançar uma versão
 
-1. Aumente `VERSION` em `branding/liz/content/liz.js` e escreva a seção da versão no `CHANGELOG.md`.
-2. `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. O GitHub Actions (`.github/workflows/release.yml`) compila Windows e Linux e publica a Release com os arquivos e o `SHA256SUMS.txt`. Os Liz instalados encontram a versão nova pelo ajuste `liz.update.repo` (preenchido no build com o nome do repositório).
+1. Aumente `VERSION` em `branding/liz/content/liz.js` e escreva a seção da versão no `CHANGELOG.md` e em `liz-notes.js`.
+2. Compile o instalador do Windows (`scripts/gerar-instalador.sh`, com os 41 idiomas) e publique a Release `vX.Y.Z` com ele e o `SHA256SUMS.txt`.
+3. A tag dispara o GitHub Actions (`.github/workflows/release.yml`), que compila o Linux (cerca de 1 hora) e anexa o `.tar.xz` e o `SHA256SUMS-linux.txt` na mesma Release. O build do Windows no Actions roda só quando chamado à mão.
+4. Os Liz instalados encontram a versão nova pelo ajuste `liz.update.repo` (preenchido no build com o nome do repositório).
 
-Compilar o Firefox leva de 2 a 5 horas num runner comum do GitHub (o limite é 6 h). Se estourar, defina as variáveis `LIZ_WINDOWS_RUNNER` / `LIZ_LINUX_RUNNER` com um runner maior ou próprio.
+Se o build no Actions passar do limite de 6 h, defina as variáveis `LIZ_WINDOWS_RUNNER` / `LIZ_LINUX_RUNNER` com um runner maior ou próprio.
 
 ## Contribuir
 
@@ -202,11 +213,11 @@ Código sob a [Mozilla Public License 2.0](LICENSE), como o Firefox. O Liz não 
 
 ## English
 
-**Liz Browser Gecko** is a Firefox-based browser with a Zen-style sidebar: workspaces ("espaços"), pinned Essentials, folders, compact mode, a Library panel, Glance (Alt+click a link), a command palette (Ctrl+T), tab rename, media controls and cross-device workspace sync. UI language is Brazilian Portuguese.
+**Liz Browser Gecko** is a lightweight Firefox-based browser with a Zen-style sidebar (or horizontal tabs, which Zen lacks): workspaces ("espaços") with per-space container profiles and site routing, pinned Essentials, Zen-style folders you can drop tabs into while closed, compact mode, a Library panel, Glance (Alt+click a link), a command palette (Ctrl+T), tab rename, media controls and cross-device workspace sync. No telemetry. Available in 41 languages (Brazilian Portuguese by default).
 
 - **Download**: see Releases (Windows x64 installer, Linux x86_64 tarball with `install.sh`).
 - **Build**: `scripts/fetch-source.py` → `scripts/apply.py` → `./mach build` (see above). Windows builds run inside MozillaBuild.
-- **Release**: bump `VERSION` in `liz.js`, push a `vX.Y.Z` tag; GitHub Actions builds both platforms and publishes the release. Installed copies auto-detect it.
-- **Performance**: same engine as Zen, but ~40% less RAM with the same pages (775 MB vs 1,375 MB with 1 tab; 1,385 MB vs 2,275 MB with 5 tabs). See `docs/memoria.md`.
+- **Release**: bump `VERSION` in `liz.js`, publish the `vX.Y.Z` release with the locally built Windows installer; the tag triggers GitHub Actions, which builds Linux and attaches it to the same release. Installed copies auto-detect new versions.
+- **Performance**: same engine as Zen, but 39–48% less RAM with the same pages (~700 MB vs ~1,350 MB with 1 tab; ~1,315 MB vs ~2,145 MB with 5 tabs). See `docs/memoria.md`.
 - **Code**: the whole UI lives in `branding/liz/content/liz.js` + `liz.css`; Firefox's C++/Rust code is untouched.
 - **License**: MPL-2.0.

@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.4.1",
+  VERSION: "1.4.2",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -185,6 +185,14 @@ var LizBrowser = {
   },
 
   switchSpace(id, { focus = true } = {}) {
+    // clicou em outra bolinha com o painel "Criar um espaco" aberto: desiste do espaco novo
+    if (this._spaceCreator && this._spaceCreatorFreshId && id !== this._spaceCreatorFreshId) {
+      let fid = this._spaceCreatorFreshId;
+      this._spaceCreatorFreshId = null;
+      this._spaceCreatorCancel = null;
+      this.closeSpaceCreator();
+      setTimeout(() => this.spaces.some(x => x.id === fid) && this.deleteSpace(fid), 0);
+    }
     let list = this.spaces;
     if (!list.some(s => s.id === id)) {
       return;
@@ -222,20 +230,223 @@ var LizBrowser = {
       let other = g.tabs.length && g.tabs.every(t => !t.pinned && this.spaceOf(t) !== this.activeSpaceId);
       g.toggleAttribute("liz-other-space", !!other);
       g.classList.add("liz-folder");
+      this.safe("folderMore", () => this.addFolderMoreButton(g));
     }
   },
-  addSpace() {
-    let name = this.prompt("Novo espaço", "Nome do espaço:", "Novo espaço");
-    if (!name) {
+  // 1.4.2: o botao "..." abre o menu e, clicado de novo, fecha. O clique fora ja fecha o menu antes de
+  // chegar no botao, entao um menu que acabou de fechar nao reabre.
+  toggleMenu(id, open) {
+    let p = document.getElementById(id);
+    if (!p) {
+      return open();
+    }
+    if (!p._lizHideWatch) {
+      p._lizHideWatch = true;
+      p.addEventListener("popuphidden", e => e.target === p && (p._lizHiddenAt = performance.now()));
+    }
+    if (p.state === "open" || p.state === "showing") {
+      p.hidePopup();
       return;
     }
+    if (performance.now() - (p._lizHiddenAt || 0) < 300) {
+      return;
+    }
+    open();
+  },
+  // 1.4.2: botao "..." no nome da pasta (como no Zen), com Excluir pasta e o resto do menu da pasta
+  addFolderMoreButton(g) {
+    let box = g.querySelector(".tab-group-label-container");
+    if (!box || box.querySelector(".liz-folder-more")) {
+      return;
+    }
+    let btn = this.el("html:button", { class: "liz-btn liz-folder-more", title: "Opções da pasta" },
+      this.el("html:img", { src: this.pxIcon("dots", "#d8b4fe") }));
+    for (let type of ["mousedown", "mouseup", "dragstart", "dblclick"]) {
+      btn.addEventListener(type, e => e.stopPropagation());
+    }
+    btn.addEventListener("click", e => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.toggleMenu("liz-folder-menu", () => this.openFolderMenu(g, e));
+    });
+    box.append(btn);
+  },
+  // 1.4.2: "Criar um espaco" como no Zen: um painel na propria barra lateral (nome, icone, tema,
+  // Criar espaco / Cancelar) em vez da caixinha de texto do Windows
+  addSpace() {
+    this.closeSpaceCreator();
+    let prevSpace = this.activeSpaceId;
     let list = this.spaces;
     let used = new Set(list.map(s => s.color));
     let color = this.SPACE_COLORS.find(c => !used.has(c)) || this.SPACE_COLORS[list.length % this.SPACE_COLORS.length];
-    let s = { id: this.newSpaceId(), name, color };
-    list.push(s);
-    this.spaces = list;
-    this.switchSpace(s.id);
+    let names = { "#a855f7": "Roxo", "#ec4899": "Rosa", "#3b82f6": "Azul", "#22c55e": "Verde", "#f59e0b": "Amarelo", "#ef4444": "Vermelho", "#14b8a6": "Turquesa", "#94a3b8": "Prata", "#71717a": "Cinza", "#0a0a0a": "Preto" };
+    let icon = this.el("html:button", { class: "liz-sc-icon", title: "Escolher a cor do espaço" });
+    let input = this.el("html:input", { class: "liz-sc-name", placeholder: "Nome do espaço", spellcheck: "false", autocomplete: "off", maxlength: "40" });
+    let create = this.el("html:button", { class: "liz-sc-create", disabled: true, text: "Criar espaço" });
+    let cancel = this.el("html:button", { class: "liz-sc-cancel", text: "Cancelar" });
+    let swatches = this.el("html:div", { class: "liz-sc-colors", hidden: true },
+      this.SPACE_COLORS.map(c => this.el("html:button", { class: "liz-sc-swatch", title: names[c] || c, style: `--c:${c}`, "data-c": c })));
+    // linha "Perfil" do Zen: as abas novas do espaco abrem nesse perfil (container do Firefox)
+    let profiles = [];
+    try {
+      profiles = ContextualIdentityService.getPublicIdentities().map(ci => ({
+        id: ci.userContextId,
+        name: ci.name || (ci.l10nId ? ContextualIdentityService.getUserContextLabel(ci.userContextId) : "Perfil " + ci.userContextId),
+      }));
+    } catch (e) {}
+    let profileBtn = this.el("html:button", { class: "liz-sc-profile-btn", text: "Padrão" });
+    let profileRow = this.el("html:div", { class: "liz-sc-row liz-sc-profile" }, this.el("html:span", { text: "Perfil" }), profileBtn);
+    profileBtn.addEventListener("click", () => {
+      let pop = document.getElementById("liz-sc-profile-menu");
+      pop?.remove();
+      pop = this.el("menupopup", { id: "liz-sc-profile-menu" });
+      let pick = (id, name) => {
+        profileBtn.textContent = name;
+        setFresh({ container: id || undefined });
+      };
+      let cur = this.spaces.find(x => x.id === fresh.id)?.container || 0;
+      this.menuItem(pop, "Padrão", () => pick(0, "Padrão"), { type: "radio", checked: !cur });
+      for (let pr of profiles) {
+        this.menuItem(pop, pr.name, () => pick(pr.id, pr.name), { type: "radio", checked: cur === pr.id });
+      }
+      this.sep(pop);
+      this.menuItem(pop, "Gerenciar perfis…", () => openPreferences("paneContainers"));
+      document.getElementById("mainPopupSet").append(pop);
+      pop.openPopup(profileBtn, "after_end");
+    });
+    let paint = () => {
+      icon.style.setProperty("--c", color);
+      for (let b of swatches.children) {
+        b.toggleAttribute("sel", b.dataset.c === color);
+      }
+    };
+    let panel = this.el("html:div", { id: "liz-space-creator", role: "dialog", "aria-label": "Criar um espaço" },
+      this.el("html:div", { class: "liz-sc-body" },
+        this.el("html:h2", { text: "Criar um espaço" }),
+        this.el("html:p", { text: "Os espaços organizam as suas abas e sessões." }),
+        this.el("html:div", { class: "liz-sc-row liz-sc-namerow" }, icon, input),
+        swatches,
+        profileRow,
+        this.el("html:button", { class: "liz-sc-row liz-sc-theme", text: "Tema…", onclick: () => BrowserAddonUI.openAddonsMgr("addons://list/theme") })),
+      this.el("html:div", { class: "liz-sc-foot" }, create, cancel));
+    icon.addEventListener("click", () => (swatches.hidden = !swatches.hidden));
+    swatches.addEventListener("click", e => {
+      let c = e.target.closest?.(".liz-sc-swatch")?.dataset.c;
+      if (c) {
+        color = c;
+        paint();
+        setFresh({ color });
+        input.focus();
+      }
+    });
+    // o espaco novo ja existe enquanto o painel esta aberto (como no Zen); Cancelar apaga ele e volta
+    let all = this.spaces;
+    let fresh = { id: this.newSpaceId(), name: "Novo espaço", color };
+    all.push(fresh);
+    this.spaces = all;
+    this.switchSpace(fresh.id);
+    this._spaceCreatorFreshId = fresh.id;
+    let setFresh = patch => {
+      let l = this.spaces;
+      let f = l.find(x => x.id === fresh.id);
+      if (f) {
+        Object.assign(f, patch);
+        this.spaces = l;
+        this.renderSpaceUI();
+      }
+    };
+    let done = () => {
+      let name = input.value.trim();
+      if (!name) {
+        return;
+      }
+      this._spaceCreatorCancel = null;
+      this._spaceCreatorFreshId = null;
+      this.closeSpaceCreator();
+      setFresh({ name, color });
+    };
+    input.addEventListener("input", () => (create.disabled = !input.value.trim()));
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        done();
+      }
+    });
+    panel.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        this.closeSpaceCreator();
+      }
+    });
+    create.addEventListener("click", done);
+    this._spaceCreatorCancel = () => {
+      this._spaceCreatorCancel = null;
+      this._spaceCreatorFreshId = null;
+      if (this.spaces.some(x => x.id === fresh.id)) {
+        if (this.spaces.some(x => x.id === prevSpace)) {
+          this.switchSpace(prevSpace);
+        }
+        this.deleteSpace(fresh.id);
+      }
+    };
+    cancel.addEventListener("click", () => this.closeSpaceCreator());
+    paint();
+    // ocupa a barra lateral inteira (como no Zen): fica dentro dela, entre a barra de cima
+    // (botoes e endereco) e o rodape (Biblioteca, bolinhas e "+"); com as abas na horizontal vira um cartao
+    let root = document.documentElement;
+    root.setAttribute("liz-sc-open", "");
+    let box = document.getElementById("sidebar-container");
+    let vertical = gBrowser.tabContainer.getAttribute("orient") === "vertical" || Services.prefs.getBoolPref("sidebar.verticalTabs", false);
+    let br = box && vertical ? box.getBoundingClientRect() : null;
+    if (br && br.width > 120 && br.height > 300) {
+      let top = 0;
+      let nav = document.getElementById("nav-bar");
+      if (nav && box.contains(nav)) {
+        let nr = nav.getBoundingClientRect();
+        if (nr.height && nr.bottom < br.top + br.height / 2) {
+          top = nr.bottom - br.top;
+        }
+      }
+      let bottom = 0;
+      let foot = document.getElementById("liz-space-footer");
+      if (foot && box.contains(foot)) {
+        let fr = foot.getBoundingClientRect();
+        if (fr.height && fr.top > br.top + br.height / 2) {
+          bottom = br.bottom - fr.top;
+        }
+      }
+      panel.classList.add("liz-sc-side");
+      Object.assign(panel.style, { top: top + "px", bottom: bottom + "px", width: box.clientWidth + "px" });
+      box.append(panel);
+      // a barra lateral pode mudar de largura enquanto o painel esta aberto
+      let ro = new ResizeObserver(() => panel.isConnected ? (panel.style.width = box.clientWidth + "px") : ro.disconnect());
+      ro.observe(box);
+    } else {
+      panel.classList.add("liz-sc-card");
+      root.append(panel);
+    }
+    this._spaceCreator = panel;
+    this._spaceCreatorResize = () => this.closeSpaceCreator();
+    window.addEventListener("resize", this._spaceCreatorResize, { once: true });
+    input.focus();
+  },
+  closeSpaceCreator() {
+    let cancel = this._spaceCreatorCancel;
+    this._spaceCreatorCancel = null;
+    let wasOpen = !!this._spaceCreator;
+    this._spaceCreator?.remove();
+    this._spaceCreator = null;
+    document.getElementById("liz-sc-profile-menu")?.remove();
+    document.documentElement.removeAttribute("liz-sc-open");
+    // no modo compacto, a barra so se esconde se o mouse nao estiver mais em cima dela
+    if (wasOpen && !document.getElementById("sidebar-container")?.matches(":hover")) {
+      this._compactHideSoon?.();
+    }
+    if (this._spaceCreatorResize) {
+      window.removeEventListener("resize", this._spaceCreatorResize);
+      this._spaceCreatorResize = null;
+    }
+    cancel?.();
   },
   renameSpace(id) {
     let list = this.spaces;
@@ -261,13 +472,20 @@ var LizBrowser = {
   },
   deleteSpace(id) {
     let list = this.spaces;
-    if (id !== "novidades" && this.regularSpaceCount(list) < 2) {
+    let s = list.find(x => x.id === id);
+    if (!s) {
       return;
     }
-    let s = list.find(x => x.id === id);
     let tabs = gBrowser.tabs.filter(t => !t.pinned && this.spaceOf(t) === id);
-    if (tabs.length && !Services.prompt.confirm(window, "Excluir espaço", `Excluir o espaço "${s.name}" e fechar ${tabs.length} aba(s)?`)) {
+    let real = tabs.filter(t => !this.isFolderKeeper(t)).length;
+    // o ultimo espaco tambem pode ser excluido: no lugar dele entra um espaco novo e vazio
+    let last = list.length < 2;
+    let msg = `Excluir o espaço "${s.name}"` + (real ? ` e fechar ${real} aba(s)` : "") + "?" + (last ? " Um espaço novo e vazio entra no lugar dele." : "");
+    if ((real || last) && !Services.prompt.confirm(window, "Excluir espaço", msg)) {
       return;
+    }
+    if (last) {
+      list.push({ id: this.newSpaceId(), name: "Espaço", color: this.SPACE_COLORS.find(c => c !== s.color) || "#a855f7" });
     }
     let rest = list.filter(x => x.id !== id);
     this.spaces = rest;
@@ -324,11 +542,19 @@ var LizBrowser = {
   },
 
   // ------------------------------------------------------------------ pastas
+  // 1.4.2: como no Zen, a pasta nova nasce vazia (e fechada); e so arrastar abas para dentro dela
   newFolder(name = "Nova pasta") {
-    let tab = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false });
-    this.setSpace(tab, this.activeSpaceId);
-    let g = gBrowser.addTabGroup([tab], { label: name, color: "purple" });
-    g?.classList.add("liz-folder");
+    let ph = gBrowser.addTrustedTab("about:blank", { inBackground: true, createLazyBrowser: true, skipAnimation: true, lazyTabTitle: name });
+    ph.setAttribute("liz-folder-empty", "true");
+    this.safe("setCustomTabValue", () => SessionStore.setCustomTabValue(ph, "liz-folder-empty", "1"));
+    this.setSpace(ph, this.activeSpaceId);
+    let g = gBrowser.addTabGroup([ph], { label: name, color: "purple" });
+    gBrowser.hideTab(ph, "liz-folder");
+    if (g) {
+      g.classList.add("liz-folder");
+      g.collapsed = true;
+      this.safe("folderMore", () => this.addFolderMoreButton(g));
+    }
     return g;
   },
 
@@ -507,7 +733,7 @@ var LizBrowser = {
         this.el("html:img", { src: this.pxIcon("chev", "#d8b4fe") })),
       this.el("html:span", { id: "liz-space-icon", class: "liz-space-sq" }),
       this.el("html:span", { id: "liz-space-name", class: "liz-space-name", ondblclick: () => this.renameSpace(this.activeSpaceId) }),
-      this.el("html:button", { id: "liz-space-more", class: "liz-btn", title: "Opções do espaço", onclick: e => this.openSpaceMenu(e.currentTarget) },
+      this.el("html:button", { id: "liz-space-more", class: "liz-btn", title: "Opções do espaço", onclick: e => this.toggleMenu("liz-space-menu", () => this.openSpaceMenu(e.currentTarget)) },
         this.el("html:img", { src: this.pxIcon("dots", "#d8b4fe") }))
     );
     header.addEventListener("contextmenu", e => {
@@ -684,6 +910,19 @@ var LizBrowser = {
       });
     }
     this.menuItem(p, "Tema…", () => BrowserAddonUI.openAddonsMgr("addons://list/theme"));
+    // 1.4.2: "Definir perfil" como no Zen: as abas novas deste espaco abrem nesse perfil (container do Firefox)
+    let prof = this.submenu(p, "Definir perfil");
+    let ids = [];
+    try {
+      ids = ContextualIdentityService.getPublicIdentities();
+    } catch (e) {}
+    this.menuItem(prof, "Padrão", () => this.setSpaceField(s.id, "container", 0), { type: "radio", checked: !s.container });
+    for (let ci of ids) {
+      let label = ci.name || (ci.l10nId ? ContextualIdentityService.getUserContextLabel(ci.userContextId) : "Perfil " + ci.userContextId);
+      this.menuItem(prof, label, () => this.setSpaceField(s.id, "container", ci.userContextId), { type: "radio", checked: s.container === ci.userContextId });
+    }
+    this.sep(prof);
+    this.menuItem(prof, "Gerenciar perfis…", () => openPreferences("paneContainers"));
     this.sep(p);
     for (let sp of this.spaces) {
       this.menuItem(p, sp.name, () => this.switchSpace(sp.id), { type: "checkbox", checked: sp.id === s.id });
@@ -695,13 +934,114 @@ var LizBrowser = {
     this.menuItem(p, "Descarregar espaço", () => this.unloadSpace(s.id));
     this.menuItem(p, "Descarregar todos os outros espaços", () => this.spaces.filter(x => x.id !== s.id).forEach(x => this.unloadSpace(x.id)));
     this.sep(p);
+    this.menuItem(p, "Nova pasta", () => this.newFolder(), { class: "menuitem-iconic", image: this.pxIcon("folder") });
     this.menuItem(p, "Criar espaço", () => this.addSpace());
-    this.menuItem(p, "Excluir espaço", () => this.deleteSpace(s.id), { disabled: s.id !== "novidades" && this.regularSpaceCount() < 2 });
+    this.menuItem(p, "Compartilhar espaço…", () => this.shareSpace(s.id));
+    this.menuItem(p, "Excluir espaço", () => this.deleteSpace(s.id));
+    this.sep(p);
+    this.menuItem(p, "Regras de direcionamento…", () => this.editSpaceRoutes(s.id));
+    let header = document.getElementById("liz-space-header");
+    header?.setAttribute("menu-open", "");
+    p.addEventListener("popuphidden", e => e.target === p && header?.removeAttribute("menu-open"), { once: true });
     if (event) {
       p.openPopupAtScreen(event.screenX, event.screenY, true, event);
     } else {
       p.openPopup(anchor, "after_end", 0, 0, false, false);
     }
+  },
+  setSpaceField(id, key, value) {
+    let list = this.spaces;
+    let sp = list.find(x => x.id === id);
+    if (sp) {
+      if (value === 0 || value === null || value === "" || (Array.isArray(value) && !value.length)) {
+        delete sp[key];
+      } else {
+        sp[key] = value;
+      }
+      this.spaces = list;
+    }
+  },
+  // "Compartilhar espaco": copia o nome e os links das abas do espaco (pastas incluidas)
+  shareSpace(id) {
+    let sp = this.spaces.find(x => x.id === id);
+    let lines = [];
+    let lastGroup = null;
+    for (let t of gBrowser.tabs) {
+      if (t.pinned || t.closing || this.isFolderKeeper(t) || t.hasAttribute("liz-empty") || this.spaceOf(t) !== id) {
+        continue;
+      }
+      let url = this.tabUrl(t);
+      if (!/^https?:/.test(url)) {
+        continue;
+      }
+      if (t.group !== lastGroup) {
+        lastGroup = t.group;
+        if (t.group) {
+          lines.push("", "📁 " + (t.group.label || "Pasta"));
+        }
+      }
+      lines.push((t.group ? "  " : "") + t.label + " - " + url);
+    }
+    if (!lines.length) {
+      Services.prompt.alert(window, "Compartilhar espaço", `O espaço "${sp?.name}" não tem páginas para compartilhar.`);
+      return;
+    }
+    let text = `Espaço "${sp?.name}" no Liz Browser:\n` + lines.join("\n").replace(/^\n/, "");
+    Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(text);
+    Services.prompt.alert(window, "Compartilhar espaço", `Os links das abas do espaço "${sp?.name}" foram copiados. É só colar onde quiser enviar.`);
+  },
+  // "Regras de direcionamento" (Space Routing do Zen): sites que sempre abrem neste espaco
+  editSpaceRoutes(id) {
+    let sp = this.spaces.find(x => x.id === id);
+    if (!sp) {
+      return;
+    }
+    let out = { value: (sp.sites || []).join(", ") };
+    let ok = Services.prompt.prompt(window, "Regras de direcionamento",
+      `Sites que sempre abrem no espaço "${sp.name}", separados por vírgula (exemplo: youtube.com, github.com). Quando uma aba nova abrir um desses sites, ela vai para este espaço.`, out, null, {});
+    if (!ok) {
+      return;
+    }
+    let sites = out.value.split(/[,;\s]+/).map(x => x.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")).filter(Boolean);
+    this.setSpaceField(id, "sites", [...new Set(sites)]);
+  },
+  initSpaceRouting() {
+    // so a primeira pagina de uma aba nova conta (abas restauradas nao mudam de espaco)
+    gBrowser.tabContainer.addEventListener("TabOpen", e => {
+      e.target._lizRoute = true;
+    });
+    gBrowser.addTabsProgressListener({
+      onLocationChange: (browser, webProgress, request, location) => {
+        if (!webProgress?.isTopLevel || !location) {
+          return;
+        }
+        let tab = gBrowser.getTabForBrowser(browser);
+        if (!tab?._lizRoute || !/^https?$/.test(location.scheme)) {
+          return;
+        }
+        tab._lizRoute = false;
+        if (tab.pinned || tab.group || tab.hasAttribute("liz-glance")) {
+          return;
+        }
+        let host = "";
+        try {
+          host = location.host.toLowerCase().replace(/^www\./, "");
+        } catch (e) {
+          return;
+        }
+        let target = this.spaces.find(sp => (sp.sites || []).some(site => host === site || host.endsWith("." + site)));
+        if (!target || target.id === this.spaceOf(tab)) {
+          return;
+        }
+        let wasSelected = tab.selected;
+        tab.removeAttribute("liz-empty");
+        this.moveTabsToSpace([tab], target.id);
+        if (wasSelected) {
+          this.switchSpace(target.id);
+          gBrowser.selectedTab = tab;
+        }
+      },
+    });
   },
   unloadSpace(id) {
     for (let t of gBrowser.tabs) {
@@ -786,19 +1126,66 @@ var LizBrowser = {
     container?.addEventListener("mouseenter", () => root.hasAttribute("liz-compact") && show());
     container?.addEventListener("mousemove", () => hideTimer && root.hasAttribute("liz-compact") && show());
     container?.addEventListener("mouseleave", () => root.hasAttribute("liz-compact") && hideSoon());
+    // 1.4.2: sem nenhuma aba no espaco (so a pagina vazia), a barra fica aberta mesmo no modo compacto,
+    // para dar para abrir uma aba ou trocar de espaco sem procurar a borda da janela
+    let emptyPending = false;
+    let checkEmpty = () => {
+      emptyPending = false;
+      let sel = gBrowser.selectedTab;
+      let space = this.activeSpaceId;
+      let real = gBrowser.tabs.some(t => !t.pinned && !t.closing && !t.hasAttribute("liz-empty") && !t.hasAttribute("liz-glance") && !this.isFolderKeeper(t) && this.spaceOf(t) === space);
+      let wasEmpty = root.hasAttribute("liz-compact-empty");
+      let empty = !real && !sel?.pinned;
+      root.toggleAttribute("liz-compact-empty", empty);
+      if (wasEmpty && !empty && root.hasAttribute("liz-compact")) {
+        hideSoon();
+      }
+    };
+    let queueEmpty = () => {
+      if (!emptyPending) {
+        emptyPending = true;
+        setTimeout(checkEmpty, 50);
+      }
+    };
+    for (let type of ["TabOpen", "TabClose", "TabSelect", "TabShow", "TabHide", "TabPinned", "TabUnpinned", "TabAttrModified"]) {
+      gBrowser.tabContainer.addEventListener(type, queueEmpty);
+    }
+    queueEmpty();
     // com um menu aberto a partir da barra lateral, ela nao some
     let side = () => document.getElementById("sidebar-container");
+    // 1.4.2: qualquer menu aberto enquanto a barra esta a mostra (botao direito numa pasta ou aba, "...",
+    // "+") segura a barra ate o ultimo menu fechar. Antes so valia quando o Firefox dizia de onde o menu
+    // veio, e o menu da pasta (aberto pelo Liz) fazia a barra recolher.
+    let holding = new Set();
     window.addEventListener("popupshown", e => {
-      // triggerNode: menus de botao direito; anchorNode: paineis como a lista de abas da pasta (tabgroup-preview-panel)
-      let t = e.target.triggerNode || e.target.anchorNode;
-      let fromSide = (t && side()?.contains(t)) || e.target.id === "tabgroup-preview-panel";
-      if (root.hasAttribute("liz-compact") && fromSide && e.target.localName !== "tooltip") {
-        root.setAttribute("liz-compact-hold", "");
-        e.target.addEventListener("popuphidden", () => {
-          root.removeAttribute("liz-compact-hold");
-          hideSoon();
-        }, { once: true });
+      let pop = e.target;
+      if (!root.hasAttribute("liz-compact") || pop.localName === "tooltip" || pop.id === "liz-compact-edge") {
+        return;
       }
+      let t = pop.triggerNode || pop.anchorNode;
+      let fromSide = (t && side()?.contains(t)) || pop.id === "tabgroup-preview-panel" ||
+        ["liz-folder-menu", "liz-space-menu", "liz-plus-menu", "tabContextMenu", "tab-group-editor"].includes(pop.id) ||
+        root.hasAttribute("liz-compact-show");
+      if (!fromSide || holding.has(pop)) {
+        return;
+      }
+      holding.add(pop);
+      root.setAttribute("liz-compact-hold", "");
+      pop.addEventListener("popuphidden", ev => {
+        if (ev.target !== pop) {
+          return;
+        }
+        holding.delete(pop);
+        if (!holding.size) {
+          root.removeAttribute("liz-compact-hold");
+          // continua aberta se o mouse ainda esta em cima da barra
+          if (container?.matches(":hover")) {
+            show();
+          } else {
+            hideSoon();
+          }
+        }
+      });
     });
   },
   toggleCompact() {
@@ -1296,7 +1683,14 @@ var LizBrowser = {
     this.menuItem(p, "Mover pasta para baixo", () => this.moveGroup(group, 1));
     this.sep(p);
     this.menuItem(p, "Desfazer pasta (manter as abas)", () => gBrowser.ungroupTabs?.(group) ?? group.ungroupTabs());
-    this.menuItem(p, "Excluir pasta e fechar as abas", () => gBrowser.removeTabGroup(group));
+    let empty = group.tabs.every(t => this.isFolderKeeper(t));
+    this.menuItem(p, empty ? "Excluir pasta" : "Excluir pasta e fechar as abas", () => {
+      let real = group.tabs.filter(t => !this.isFolderKeeper(t));
+      if (real.length && !Services.prompt.confirm(window, "Excluir pasta", `Excluir a pasta "${group.label || "Pasta"}" e fechar ${real.length} aba(s)?`)) {
+        return;
+      }
+      gBrowser.removeTabGroup(group);
+    });
     p.openPopupAtScreen(event.screenX, event.screenY, true, event);
   },
   moveGroup(group, delta) {
@@ -1357,7 +1751,7 @@ var LizBrowser = {
     this.applyFold();
     footer.replaceChildren(
       document.documentElement.hasAttribute("liz-winctl") ? "" : this.safe("account", () => this.accountButton()) || "",
-      ...this.spaces.map((sp, i) => {
+      this.el("html:div", { class: "liz-dots", hidden: this.spaces.length < 2 }, ...this.spaces.map((sp, i) => {
         let b = this.el(
           "html:button",
           {
@@ -1396,7 +1790,7 @@ var LizBrowser = {
           }
         });
         return b;
-      }),
+      })),
       this.el("html:button", { class: "liz-space-dot liz-add liz-foot-btn", title: "Novo…", onclick: e => this.openPlusMenu(e.currentTarget) },
         this.el("html:img", { src: "chrome://global/skin/icons/plus.svg" }))
     );
@@ -2108,9 +2502,133 @@ Object.assign(LizBrowser, {
     this.setSpace(ph, space || this.activeSpaceId);
     gBrowser.moveTabToExistingGroup(ph, group);
     gBrowser.hideTab(ph, "liz-folder");
+    // pasta vazia fica fechada, como no Zen: a aba arrastada para cima dela entra e fica guardada la dentro
+    group.collapsed = true;
     return ph;
   },
+  // 1.4.2: soltar abas em cima de uma pasta fechada coloca as abas dentro dela (e ela continua fechada,
+  // como no Zen). O Firefox so faz isso se a aba ficar parada um tempo em cima do nome da pasta.
+  initFolderDrop() {
+    let TYPE = "application/x-moz-tabbrowser-tab";
+    let target = null;
+    let mark = g => {
+      if (target !== g) {
+        target?.querySelector(".tab-group-label-container")?.removeAttribute("liz-drop");
+        target = g;
+        g?.querySelector(".tab-group-label-container")?.setAttribute("liz-drop", "");
+      }
+    };
+    let folderAt = (x, y) => {
+      for (let g of gBrowser.tabGroups || []) {
+        if (!g.collapsed || !g.classList.contains("liz-folder") || g.hidden) {
+          continue;
+        }
+        let box = g.querySelector(".tab-group-label-container")?.getBoundingClientRect();
+        if (box && box.width && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+          return g;
+        }
+      }
+      return null;
+    };
+    let dragged = e => {
+      let t = e.dataTransfer?.mozGetDataAt?.(TYPE, 0);
+      return t && t.localName === "tab" && t.ownerGlobal === window && !t.pinned ? t : null;
+    };
+    let tc = gBrowser.tabContainer;
+    tc.addEventListener("dragover", e => {
+      if (!e.dataTransfer?.types?.includes(TYPE)) {
+        return;
+      }
+      let g = folderAt(e.clientX, e.clientY);
+      let t = g && dragged(e);
+      mark(t && t.group !== g ? g : null);
+    }, true);
+    let clear = () => mark(null);
+    tc.addEventListener("dragleave", e => {
+      if (!tc.contains(e.relatedTarget)) {
+        clear();
+      }
+    }, true);
+    window.addEventListener("dragend", clear, true);
+    tc.addEventListener("drop", e => {
+      let g = folderAt(e.clientX, e.clientY);
+      let t = g && dragged(e);
+      clear();
+      if (!t || t.group === g) {
+        return;
+      }
+      let moving = (t._dragData?.movingTabs || (gBrowser.selectedTabs.includes(t) ? gBrowser.selectedTabs : [t])).filter(x => x.localName === "tab" && !x.pinned);
+      // deixa o Firefox terminar o arrasto e depois guarda as abas na pasta
+      setTimeout(() => {
+        if (!g.isConnected) {
+          return;
+        }
+        for (let x of moving) {
+          if (!x.closing && x.group !== g) {
+            this.setSpace(x, this.spaceOf(g.tabs[0]) || this.activeSpaceId);
+            gBrowser.moveTabToExistingGroup(x, g);
+          }
+        }
+        g.collapsed = true;
+      }, 0);
+    }, true);
+  },
+  // 1.4.2: como no Zen, as pastas ficam em cima e as abas soltas embaixo, depois do "Nova aba".
+  // A aba nova (Ctrl+T, "Nova aba", pesquisa) vai para o fim da lista, nunca para dentro de uma pasta.
+  initZenOrder() {
+    gBrowser.tabContainer.addEventListener("TabOpen", e => {
+      let t = e.target;
+      if (!this._looseTabAt || performance.now() - this._looseTabAt > 2000) {
+        return;
+      }
+      this._looseTabAt = 0;
+      setTimeout(() => {
+        if (t.closing || !t.isConnected || t.pinned) {
+          return;
+        }
+        if (t.group) {
+          gBrowser.ungroupTab(t);
+        }
+        gBrowser.moveTabToEnd(t);
+      }, 0);
+    });
+    let pending = false;
+    let sort = () => {
+      pending = false;
+      let tabs = gBrowser.tabs.filter(t => !t.pinned && !t.closing);
+      let firstLoose = tabs.find(t => !t.group);
+      if (!firstLoose) {
+        return;
+      }
+      let idx = tabs.indexOf(firstLoose);
+      // pastas que ficaram depois de uma aba solta sobem para antes dela, na mesma ordem
+      let late = [];
+      for (let t of tabs.slice(idx)) {
+        if (t.group && !late.includes(t.group)) {
+          late.push(t.group);
+        }
+      }
+      for (let g of late) {
+        if (g.isConnected) {
+          gBrowser.moveTabBefore(g, firstLoose);
+        }
+      }
+    };
+    let queue = () => {
+      if (!pending) {
+        pending = true;
+        setTimeout(sort, 120);
+      }
+    };
+    for (let type of ["TabOpen", "TabMove", "TabGroupCreate", "TabGrouped", "TabUngrouped", "SSTabRestored"]) {
+      gBrowser.tabContainer.addEventListener(type, queue);
+    }
+    queue();
+  },
   initFolderKeeper() {
+    this.safe("spaceRouting", () => this.initSpaceRouting());
+    this.safe("folderDrop", () => this.initFolderDrop());
+    this.safe("zenOrder", () => this.initZenOrder());
     // depois de reiniciar o atributo nao volta sozinho: vem do valor salvo na sessao
     let mark = t => {
       if (this.safe("getCustomTabValue", () => SessionStore.getCustomTabValue(t, "liz-folder-empty")) === "1") {
@@ -2119,6 +2637,15 @@ Object.assign(LizBrowser, {
       }
     };
     gBrowser.tabs.forEach(mark);
+    for (let g of gBrowser.tabGroups || []) {
+      if (g.tabs.length && g.tabs.every(t => this.isFolderKeeper(t))) {
+        g.collapsed = true;
+      }
+    }
+    gBrowser.tabContainer.addEventListener("TabGroupCreate", e => setTimeout(() => this.safe("folderMore", () => e.target?.isConnected && this.addFolderMoreButton(e.target)), 0));
+    for (let g of gBrowser.tabGroups || []) {
+      this.safe("folderMore", () => this.addFolderMoreButton(g));
+    }
     gBrowser.tabContainer.addEventListener("SSTabRestoring", e => mark(e.target));
     // "Excluir pasta" e "Desfazer pasta" de verdade acabam com a pasta: nao segura nada nesses casos
     let flag = (obj, fn, groupOf) => {
@@ -2703,7 +3230,11 @@ Object.assign(LizBrowser, {
       this.runAction(r.action);
     } else if (r.url) {
       let where = pal?.mode === "new" || alt ? "tab" : "current";
-      openTrustedLinkIn(r.url, where);
+      if (where === "tab") {
+        this._looseTabAt = performance.now();
+      }
+      let ctx = where === "tab" ? this.activeSpace?.container || 0 : 0;
+      openTrustedLinkIn(r.url, where, ctx ? { userContextId: ctx } : {});
     }
     if (r.url || r.tab) {
       gBrowser.selectedBrowser.focus();

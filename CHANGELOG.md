@@ -2,6 +2,21 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.2
+- Criar espaço como no Zen: o "+" abre o painel "Criar um espaço" ocupando a barra lateral, com nome, cor, perfil, tema e os botões Criar espaço e Cancelar. O espaço novo aparece na hora, nas bolinhas do rodapé.
+- Bolinhas dos espaços no rodapé, entre a Biblioteca e o "+", para trocar de espaço.
+- Menu "⋯" do espaço com as opções do Zen: Alterar nome, Alterar ícone, Tema, Definir perfil (containers), lista de espaços, Gerenciar espaços, Descarregar espaço, Descarregar todos os outros espaços, Nova pasta, Criar espaço, Compartilhar espaço (copia os links), Excluir espaço e Regras de direcionamento (sites que sempre abrem naquele espaço).
+- Cabeçalho do espaço como no Zen: mostra só o ícone e o nome; ao passar o mouse aparecem o fundo, a setinha e o "⋯".
+- Pastas com o visual do Zen: ícone de contorno maior, na cor do espaço; abrem e fecham clicando em qualquer lugar da linha.
+- Pastas: botão "⋯" ao passar o mouse no nome da pasta, com Excluir pasta, Renomear, Mover e o resto do menu (o botão direito continua funcionando).
+- Arrastar uma aba para uma pasta fechada coloca a aba lá dentro sem abrir a pasta, com destaque ao passar por cima.
+- Ordem do Zen: pastas em cima, depois "Nova aba", e as abas novas vão para baixo (nunca para dentro de uma pasta).
+- Pasta vazia fica fechada, e Nova pasta nasce vazia, sem abrir uma aba nova junto.
+- Modo compacto: a barra lateral fica aberta quando o espaço não tem abas, enquanto um menu (botão direito, ⋯) está aberto e enquanto o painel de criar espaço está aberto.
+- O botão "⋯" do espaço fecha o menu quando clicado de novo.
+- Excluir espaço funciona sempre, até no último espaço (um espaço novo e vazio entra no lugar).
+- Corrigido: a pasta arrastada ficava longe do mouse.
+
 ## 1.4.1
 - Pastas como as do Zen: fechar a última aba de uma pasta não apaga mais a pasta. Ela fica vazia na barra lateral, esperando a próxima aba, e só some quando você escolhe "Excluir pasta" ou "Desfazer pasta".
 - O espaço Novidades e a pasta Liz Browser Updates deixaram de existir. As novidades abrem como uma aba comum no espaço em que você está, e o que estava no espaço Novidades volta para o seu primeiro espaço.
