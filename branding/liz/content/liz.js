@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.8",
+  VERSION: "1.3.9",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -425,7 +425,45 @@ var LizBrowser = {
       this.spaces = list;
     }
     let group = (gBrowser.tabGroups || []).find(g => g.label === this.UPDATES_FOLDER);
-    let tab = group?.tabs.find(t => (t.linkedBrowser?.currentURI?.spec || "").startsWith(this.NOTES_URL) || t.getAttribute("liz-notes"));
+    // a aba de novidades e achada pelo endereco salvo na sessao (o atributo liz-notes nao volta depois de reiniciar);
+    // copias repetidas de versoes antigas sao fechadas
+    let isNotes = t => !t.closing && (t.getAttribute("liz-notes") || this.tabUrl(t).startsWith(this.NOTES_URL));
+    let all = gBrowser.tabs.filter(isNotes);
+    let tab = all.find(t => t.group === group) || all[0];
+    let extra = all.filter(t => t !== tab && !t.selected);
+    if (extra.length) {
+      gBrowser.removeTabs(extra, { animate: false, skipPermitUnload: true });
+    }
+    if (updated) {
+      // depois de atualizar, as novidades abrem no espaco em que a pessoa esta: trocar para o espaco
+      // Novidades escondia as abas dela e parecia que tinham fechado
+      if (!tab) {
+        tab = gBrowser.addTrustedTab(notesUrl, { inBackground: true, lazyTabTitle: "Novidades do Liz Browser " + this.VERSION });
+      }
+      tab.setAttribute("liz-notes", "true");
+      if (tab.group) {
+        gBrowser.ungroupTab(tab);
+      }
+      this.setSpace(tab, this.activeSpaceId);
+      gBrowser.showTab(tab);
+      gBrowser.selectedTab = tab;
+      // a sessao restaurada as vezes devolve o foco para a aba antiga logo depois: volta para as novidades
+      for (let ms of [400, 1500]) {
+        setTimeout(() => {
+          if (!tab.closing && gBrowser.selectedTab !== tab && this.spaceOf(tab) === this.activeSpaceId) {
+            gBrowser.selectedTab = tab;
+          }
+        }, ms);
+      }
+      if (tab.linkedBrowser.currentURI.spec !== notesUrl) {
+        tab.linkedBrowser.loadURI(Services.io.newURI(notesUrl), {
+          triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+        });
+      }
+      this.refreshGroups();
+      this.renderSpaceUI();
+      return;
+    }
     if (!tab) {
       tab = gBrowser.addTrustedTab(notesUrl, {
         inBackground: true,
@@ -448,19 +486,8 @@ var LizBrowser = {
         group.collapsed = false;
       }
       gBrowser.selectedTab = tab;
-      if (updated) {
-        // a sessao restaurada as vezes devolve o foco para a aba antiga logo depois: volta para as novidades
-        for (let ms of [400, 1500]) {
-          setTimeout(() => {
-            if (!tab.closing && gBrowser.selectedTab !== tab) {
-              gBrowser.showTab(tab);
-              gBrowser.selectedTab = tab;
-            }
-          }, ms);
-        }
-      }
       let spec = tab.linkedBrowser.currentURI.spec;
-      if (updated ? spec !== notesUrl : !spec.startsWith(this.NOTES_URL)) {
+      if (!spec.startsWith(this.NOTES_URL)) {
         tab.linkedBrowser.loadURI(Services.io.newURI(notesUrl), {
           triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
         });

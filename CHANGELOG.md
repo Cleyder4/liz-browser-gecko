@@ -2,7 +2,9 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
-## 1.3.8
+## 1.3.9
+- Depois de atualizar, as novidades abrem no espaço em que você está. Antes o Liz pulava para o espaço Novidades, que escondia as suas abas e parecia que elas tinham fechado.
+- Não se acumulam mais várias abas de novidades a cada atualização.
 - Os Essenciais (Discord, GitHub, Google...) mostram o ícone do site mesmo antes de carregar, em vez da letra provisória.
 
 ## 1.3.7

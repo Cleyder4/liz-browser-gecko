@@ -4,11 +4,15 @@
 // ================= conteudo =================
 const RELEASES = [
   {
-    v: '1.3.8', date: 'dezembro de 2026',
-    summary: 'Os Essenciais mostram o ícone de cada site desde a abertura.',
+    v: '1.3.9', date: 'dezembro de 2026',
+    summary: 'As novidades abrem no espaço em que você está, e os Essenciais mostram o ícone de cada site desde a abertura.',
     new: [],
-    better: [],
-    fix: ['Os Essenciais (Discord, GitHub, Google…) mostravam só a letra do site até você abrir cada um'],
+    better: ['Depois de atualizar, as novidades abrem no seu espaço atual, sem esconder as suas abas'],
+    fix: [
+      'Ao atualizar, o Liz pulava para o espaço Novidades e parecia que as abas tinham fechado',
+      'Várias abas de novidades se acumulavam a cada atualização',
+      'Os Essenciais (Discord, GitHub, Google…) mostravam só a letra do site até você abrir cada um',
+    ],
   },
   {
     v: '1.3.7', date: 'dezembro de 2026',
