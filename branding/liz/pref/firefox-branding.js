@@ -109,7 +109,7 @@ pref("browser.startup.homepage", "about:blank");
 // ---- Liz 1.1: atualizador (procura em Documentos\liz-gecko\dist), paleta no Ctrl+T
 pref("liz.update.auto", true);
 pref("liz.update.source", "");
-pref("liz.update.repo", "Cleyder4/liz-browser-gecko");             // "dono/repositorio" no GitHub (o CI preenche ao compilar)
+pref("liz.update.repo", "liz-browser/liz-browser.github.io");             // "dono/repositorio" no GitHub (o CI preenche ao compilar)
 pref("liz.palette.ctrlT", true);
 
 // ---- Liz 1.1: espelhar espacos, pastas e abas entre PCs pela Conta Firefox
