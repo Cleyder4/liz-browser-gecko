@@ -443,6 +443,7 @@ addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
    </div>
    <div class="cta">
     <a class="btn main js-dl js-os mag" href="#"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 1h2v8h3l-4 4-4-4h3z"/><path d="M2 14h12v1H2z"/></svg>Baixar para Windows</a>
+    <a class="btn ghost js-alt" href="#"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 1h2v8h3l-4 4-4-4h3z"/><path d="M2 14h12v1H2z"/></svg>Baixar para Linux</a>
     <a class="btn ghost js-gh" href="#">Ver no GitHub</a>
    </div>
    <p class="meta">Grátis · Windows 10 e 11 · Linux · sem telemetria · <a class="js-other" href="#">outros sistemas</a></p>
@@ -545,7 +546,7 @@ cd ../b/firefox
   <div class="mctl"><span id="mstat" class="px"></span><button type="button" class="mbtn2" id="mshuf">Embaralhar</button><button type="button" class="mbtn2" id="msolve">Resolver</button></div>
   <h2>Resolva suas abas hoje</h2>
   <p style="color:#d9caf5;margin:16px auto 0;max-width:46ch">Baixe o Liz, entre com a sua Conta Firefox e organize tudo em espaços em poucos minutos.</p>
-  <div class="cta"><a class="btn main js-dl js-os mag" href="#">Baixar para Windows</a><a class="btn ghost" href="patchnotes.html">Patch notes</a></div>
+  <div class="cta"><a class="btn main js-dl js-os mag" href="#">Baixar para Windows</a><a class="btn ghost js-alt" href="#">Baixar para Linux</a><a class="btn ghost" href="patchnotes.html">Patch notes</a></div>
  </div>
 </section>
 
@@ -568,20 +569,26 @@ cd ../b/firefox
  const ua = navigator.userAgent;
  const os = /Linux|X11/.test(ua) && !/Android/.test(ua) ? "linux" : "windows";
  const OSNAME = {windows: "Windows", linux: "Linux"};
- $$(".js-dl, .js-rel, .js-other").forEach(a => a.href = rel);
+ const alt = os === "linux" ? "windows" : "linux"; // o outro sistema ganha o seu próprio botão
+ $$(".js-dl, .js-alt, .js-rel, .js-other").forEach(a => a.href = rel);
  $$(".js-os").forEach(a => a.lastChild.textContent = "Baixar para " + OSNAME[os]);
+ $$(".js-alt").forEach(a => a.lastChild.textContent = "Baixar para " + OSNAME[alt]);
  $$(".js-gh").forEach(a => a.href = gh);
  $$(".js-issues").forEach(a => a.href = gh + "/issues");
  $$(".js-ver").forEach(e => e.textContent = VERSION);
- // pega o arquivo certo da última Release (liz-gecko-X.Y.Z-windows-x64-setup.exe / -linux-x86_64.tar.xz)
- fetch("https://api.github.com/repos/" + REPO + "/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
-  if (!j) return;
-  const v = String(j.tag_name || "").replace(/^v/, "");
+ // pega o arquivo certo da Release mais nova que o tem (liz-gecko-X.Y.Z-windows-x64-setup.exe / -linux-x86_64.tar.xz):
+ // nem toda versão sai para os dois sistemas, então o Linux pode vir de uma Release anterior
+ fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=15").then(r => r.ok ? r.json() : null).then(list => {
+  const rels = Array.isArray(list) ? list.filter(r => !r.draft && !r.prerelease) : [];
+  if (!rels.length) return;
+  const v = String(rels[0].tag_name || "").replace(/^v/, "");
   if (/^[0-9.]+$/.test(v)) $$(".js-ver").forEach(e => e.textContent = v);
-  const pick = re => (j.assets || []).find(a => re.test(a.name));
+  const pick = re => { for (const r of rels) { const a = (r.assets || []).find(a => re.test(a.name)); if (a) return a; } };
   const win = pick(/windows.*setup\.exe$/i), lin = pick(/linux.*\.tar\.xz$/i);
-  const a = os === "linux" ? lin : win;
-  if (a && /^https:\/\/github\.com\//.test(a.browser_download_url)) $$(".js-dl").forEach(x => x.href = a.browser_download_url);
+  const ok = a => a && /^https:\/\/github\.com\//.test(a.browser_download_url);
+  const a = os === "linux" ? lin : win, b = os === "linux" ? win : lin;
+  if (ok(a)) $$(".js-dl").forEach(x => x.href = a.browser_download_url);
+  if (ok(b)) $$(".js-alt").forEach(x => x.href = b.browser_download_url);
  }).catch(() => {});
  const reduce = false; // animações sempre ligadas (o Windows com "efeitos de animação" desligado ativava o modo sem movimento)
 
