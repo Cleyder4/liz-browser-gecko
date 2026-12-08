@@ -260,6 +260,10 @@ O texto de cada seção vira a descrição da Release no GitHub.
 </script>
 <script>
 {
+ // sempre abre no topo (o navegador costuma voltar para onde a pessoa parou)
+ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+ if (!location.hash) scrollTo(0, 0);
+ addEventListener("pageshow", e => { if (e.persisted && !location.hash) scrollTo(0, 0); });
  const REPO = "liz-browser/liz-browser.github.io";
  const gh = "https://github.com/" + REPO;
  const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
