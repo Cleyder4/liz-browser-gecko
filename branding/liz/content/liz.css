@@ -1697,3 +1697,6 @@ tab.tabbrowser-tab[liz-empty] {
   top: var(--liz-lib-top, 44px);
   border-radius: 0 14px 14px 0;
 }
+
+/* 1.4.1: aba escondida que segura uma pasta vazia (como no Zen) */
+tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }

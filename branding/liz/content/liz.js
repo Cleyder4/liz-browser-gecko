@@ -10,7 +10,7 @@
  *    O cabecalho mostra o nome do espaco (como o "Space" do Zen) com seta e menu "...".
  *  - Pastas: grupos de abas do Firefox com cara de pasta (icone em pixel, animacao ao abrir),
  *    que podem ser arrastadas e movidas para outro espaco pelo botao direito.
- *  - Espaco "Novidades" com a pasta "Liz Browser Updates" e a pagina de novidades.
+ *  - Pagina de novidades: abre numa aba normal do espaco atual depois de atualizar.
  *  - Menu do Liz (cubo 3x3) com a escolha do icone, inclusive o cubo LGBTQIAPN+.
  *
  * Carregado por browser-main.js em cada janela do navegador. Cada parte roda isolada:
@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.4.0",
+  VERSION: "1.4.1",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -208,7 +208,7 @@ var LizBrowser = {
       }
     }
     for (let t of tabs) {
-      if (this.spaceOf(t) === id) {
+      if (this.spaceOf(t) === id && !this.isFolderKeeper(t)) {
         gBrowser.showTab(t);
       } else {
         gBrowser.hideTab(t, "liz-space");
@@ -297,7 +297,7 @@ var LizBrowser = {
         continue;
       }
       this.setSpace(t, id);
-      if (id === this.activeSpaceId) {
+      if (id === this.activeSpaceId && !this.isFolderKeeper(t)) {
         gBrowser.showTab(t);
       }
     }
@@ -405,48 +405,35 @@ var LizBrowser = {
       return;
     }
     let seen = Services.prefs.getStringPref("liz.updates.version", "");
-    if (!open && seen === this.VERSION) {
-      return;
-    }
     // acabou de atualizar (ja tinha outra versao): abre as novidades, como no Zen.
     // Numa instalacao nova quem aparece e a introducao.
     let updated = !!seen && seen !== this.VERSION;
-    if (updated) {
-      open = true;
-    }
-    // "#atualizado" faz a pagina tocar a abertura animada com a versao nova
-    let notesUrl = this.NOTES_URL + (updated ? "#atualizado" : "");
     Services.prefs.setStringPref("liz.updates.version", this.VERSION);
-    let list = this.spaces;
-    let space = list.find(s => s.id === "novidades") || list.find(s => s.name === "Novidades");
-    if (!space) {
-      space = { id: "novidades", name: "Novidades", color: "#c084fc" };
-      list.push(space);
-      this.spaces = list;
-    }
-    let group = (gBrowser.tabGroups || []).find(g => g.label === this.UPDATES_FOLDER);
-    // a aba de novidades e achada pelo endereco salvo na sessao (o atributo liz-notes nao volta depois de reiniciar);
-    // copias repetidas de versoes antigas sao fechadas
+    // a aba de novidades e achada pelo endereco salvo na sessao; copias repetidas sao fechadas
     let isNotes = t => !t.closing && (t.getAttribute("liz-notes") || this.tabUrl(t).startsWith(this.NOTES_URL));
     let all = gBrowser.tabs.filter(isNotes);
-    let tab = all.find(t => t.group === group) || all[0];
-    let extra = all.filter(t => t !== tab && !t.selected);
+    let tab = all.find(t => t.selected) || all[0];
+    let extra = all.filter(t => t !== tab);
     if (extra.length) {
       gBrowser.removeTabs(extra, { animate: false, skipPermitUnload: true });
     }
+    if (!open && !updated) {
+      return;
+    }
+    // "#atualizado" faz a pagina tocar a abertura animada com a versao nova
+    let notesUrl = this.NOTES_URL + (updated ? "#atualizado" : "");
+    // 1.4.1: sem espaco "Novidades" nem pasta: a pagina abre como uma aba normal no espaco em que a pessoa esta
+    if (!tab) {
+      tab = gBrowser.addTrustedTab(notesUrl, { inBackground: true, lazyTabTitle: "Novidades do Liz Browser " + this.VERSION });
+    }
+    tab.setAttribute("liz-notes", "true");
+    if (tab.group) {
+      gBrowser.ungroupTab(tab);
+    }
+    this.setSpace(tab, this.activeSpaceId);
+    gBrowser.showTab(tab);
+    gBrowser.selectedTab = tab;
     if (updated) {
-      // depois de atualizar, as novidades abrem no espaco em que a pessoa esta: trocar para o espaco
-      // Novidades escondia as abas dela e parecia que tinham fechado
-      if (!tab) {
-        tab = gBrowser.addTrustedTab(notesUrl, { inBackground: true, lazyTabTitle: "Novidades do Liz Browser " + this.VERSION });
-      }
-      tab.setAttribute("liz-notes", "true");
-      if (tab.group) {
-        gBrowser.ungroupTab(tab);
-      }
-      this.setSpace(tab, this.activeSpaceId);
-      gBrowser.showTab(tab);
-      gBrowser.selectedTab = tab;
       // a sessao restaurada as vezes devolve o foco para a aba antiga logo depois: volta para as novidades
       for (let ms of [400, 1500]) {
         setTimeout(() => {
@@ -455,48 +442,54 @@ var LizBrowser = {
           }
         }, ms);
       }
-      if (tab.linkedBrowser.currentURI.spec !== notesUrl) {
-        tab.linkedBrowser.loadURI(Services.io.newURI(notesUrl), {
-          triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
-        });
-      }
-      this.refreshGroups();
-      this.renderSpaceUI();
-      return;
     }
-    if (!tab) {
-      tab = gBrowser.addTrustedTab(notesUrl, {
-        inBackground: true,
-        createLazyBrowser: !open,
-        lazyTabTitle: "Novidades do Liz Browser " + this.VERSION,
+    if (updated ? tab.linkedBrowser.currentURI.spec !== notesUrl : !tab.linkedBrowser.currentURI.spec.startsWith(this.NOTES_URL)) {
+      tab.linkedBrowser.loadURI(Services.io.newURI(notesUrl), {
+        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
       });
-      tab.setAttribute("liz-notes", "true");
-      this.setSpace(tab, space.id);
-      if (group) {
-        gBrowser.moveTabToExistingGroup(tab, group);
-      } else {
-        group = gBrowser.addTabGroup([tab], { label: this.UPDATES_FOLDER, color: "purple" });
-      }
-    }
-    group?.classList.add("liz-folder");
-    if (open) {
-      // selecionar a aba leva para o espaco dela (veja TabSelect em handleEvent)
-      gBrowser.showTab(tab);
-      if (group) {
-        group.collapsed = false;
-      }
-      gBrowser.selectedTab = tab;
-      let spec = tab.linkedBrowser.currentURI.spec;
-      if (!spec.startsWith(this.NOTES_URL)) {
-        tab.linkedBrowser.loadURI(Services.io.newURI(notesUrl), {
-          triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
-        });
-      }
-    } else if (this.spaceOf(tab) !== this.activeSpaceId) {
-      gBrowser.hideTab(tab, "liz-space");
     }
     this.refreshGroups();
     this.renderSpaceUI();
+  },
+
+  // 1.4.1: o espaco "Novidades" (e a pasta "Liz Browser Updates") deixou de existir. As abas que estavam
+  // nele vao para o primeiro espaco; quem estava nele volta para esse espaco.
+  dropNewsSpace() {
+    let raw = [];
+    try {
+      raw = JSON.parse(Services.prefs.getStringPref("liz.spaces", "") || "[]");
+    } catch (e) {}
+    if (!Array.isArray(raw) || !raw.some(s => s?.id === "novidades")) {
+      return;
+    }
+    let rest = raw.filter(s => s && s.id !== "novidades");
+    if (!rest.length) {
+      rest = this.DEFAULT_SPACES.map(s => ({ ...s }));
+    }
+    let target = rest[0].id;
+    for (let t of gBrowser.tabs) {
+      if (t.pinned) {
+        continue;
+      }
+      let id = t.getAttribute("liz-space") || this.safe("getCustomTabValue", () => SessionStore.getCustomTabValue(t, "liz-space")) || "";
+      if (id === "novidades") {
+        this.setSpace(t, target);
+      }
+    }
+    for (let g of [...(gBrowser.tabGroups || [])]) {
+      if (g.label === this.UPDATES_FOLDER) {
+        for (let t of [...g.tabs]) {
+          gBrowser.ungroupTab(t);
+        }
+      }
+    }
+    if (Services.prefs.getStringPref("liz.activeSpace", "") === "novidades") {
+      Services.prefs.setStringPref("liz.activeSpace", target);
+    }
+    if (this._activeSpace === "novidades") {
+      this._activeSpace = target;
+    }
+    this.spaces = rest;
   },
 
   // ------------------------------------------------------------------ interface
@@ -1825,6 +1818,8 @@ var LizBrowser = {
         window.maximize();
       }
     });
+    this.safe("dropNewsSpace", () => this.dropNewsSpace());
+    this.safe("folderKeeper", () => this.initFolderKeeper());
     this.safe("spaces", () => {
       // so a primeira janela usa o espaco salvo; as outras tambem, o que e o esperado
       for (let t of gBrowser.tabs) {
@@ -2007,7 +2002,7 @@ Object.assign(LizBrowser, {
       }
       input.placeholder = `Pesquisar em ${g.label || "pasta"}…`;
       let q = input.value.trim().toLowerCase();
-      rows = g.tabs.filter(t => !q || t.label.toLowerCase().includes(q) || this.tabUrl(t).toLowerCase().includes(q));
+      rows = g.tabs.filter(t => !this.isFolderKeeper(t)).filter(t => !q || t.label.toLowerCase().includes(q) || this.tabUrl(t).toLowerCase().includes(q));
       list.replaceChildren(...rows.map(t => {
         let img = this.el("html:img", { class: "liz-gp-ico", src: t.getAttribute("image") || "page-icon:" + this.tabUrl(t) });
         img.addEventListener("error", () => (img.src = this.palIcon("globe")), { once: true });
@@ -2099,6 +2094,107 @@ Object.assign(LizBrowser, {
           this.setSpace(nt, space);
         }
       }, 0);
+    });
+  },
+  // 1.4.1: pastas como no Zen: fechar a ultima aba de uma pasta nao apaga a pasta. O Firefox apaga grupos
+  // vazios, entao a pasta guarda uma aba escondida (about:blank, sem carregar) ate receber outra aba.
+  isFolderKeeper(t) {
+    return !!t?.hasAttribute?.("liz-folder-empty");
+  },
+  addFolderKeeper(group, space) {
+    let ph = gBrowser.addTrustedTab("about:blank", { inBackground: true, createLazyBrowser: true, skipAnimation: true, lazyTabTitle: group.label || "Pasta" });
+    ph.setAttribute("liz-folder-empty", "true");
+    this.safe("setCustomTabValue", () => SessionStore.setCustomTabValue(ph, "liz-folder-empty", "1"));
+    this.setSpace(ph, space || this.activeSpaceId);
+    gBrowser.moveTabToExistingGroup(ph, group);
+    gBrowser.hideTab(ph, "liz-folder");
+    return ph;
+  },
+  initFolderKeeper() {
+    // depois de reiniciar o atributo nao volta sozinho: vem do valor salvo na sessao
+    let mark = t => {
+      if (this.safe("getCustomTabValue", () => SessionStore.getCustomTabValue(t, "liz-folder-empty")) === "1") {
+        t.setAttribute("liz-folder-empty", "true");
+        gBrowser.hideTab(t, "liz-folder");
+      }
+    };
+    gBrowser.tabs.forEach(mark);
+    gBrowser.tabContainer.addEventListener("SSTabRestoring", e => mark(e.target));
+    // "Excluir pasta" e "Desfazer pasta" de verdade acabam com a pasta: nao segura nada nesses casos
+    let flag = (obj, fn, groupOf) => {
+      let orig = obj?.[fn];
+      if (typeof orig !== "function" || orig._liz) {
+        return;
+      }
+      let wrapped = function (...args) {
+        let g = groupOf(this, args);
+        if (g?.localName === "tab-group") {
+          g._lizRemoving = true;
+        }
+        return orig.apply(this, args);
+      };
+      wrapped._liz = true;
+      obj[fn] = wrapped;
+    };
+    flag(gBrowser, "removeTabGroup", (_, args) => args[0]);
+    flag(gBrowser, "ungroupTabs", (_, args) => args[0]);
+    flag(customElements.get("tab-group")?.prototype, "ungroupTabs", self => self);
+    // Os eventos TabGrouped/TabUngrouped saem da pasta (target) com a aba em detail. O Firefox apaga a
+    // pasta vazia logo depois (MutationObserver), entao a aba escondida entra antes disso.
+    gBrowser.tabContainer.addEventListener("TabUngrouped", e => {
+      let g = e.target;
+      let tab = e.detail;
+      if (g?.localName !== "tab-group" || !tab) {
+        return;
+      }
+      if (this.isFolderKeeper(tab)) {
+        // a aba escondida saiu da pasta ("Desfazer pasta"): nao tem mais o que segurar
+        if (!tab.closing) {
+          setTimeout(() => !tab.closing && tab.isConnected && !tab.group && gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true }), 0);
+        }
+        return;
+      }
+      if (g._lizRemoving || !g.isConnected || !g.classList.contains("liz-folder") || window.closed || window.closing) {
+        return;
+      }
+      if (!g.tabs.some(t => t !== tab && !t.closing)) {
+        this.safe("folderKeeper", () => this.addFolderKeeper(g, tab.getAttribute("liz-space")));
+      }
+    });
+    // uma aba de verdade entrou na pasta: a aba escondida sai
+    gBrowser.tabContainer.addEventListener("TabGrouped", e => {
+      let g = e.target;
+      let t = e.detail;
+      if (g?.localName !== "tab-group" || !t || this.isFolderKeeper(t)) {
+        return;
+      }
+      let ghosts = g.tabs.filter(x => this.isFolderKeeper(x) && !x.closing);
+      if (ghosts.length) {
+        setTimeout(() => ghosts.forEach(x => !x.closing && x.isConnected && gBrowser.removeTab(x, { animate: false, skipPermitUnload: true })), 0);
+      }
+    });
+    setTimeout(() => {
+      for (let t of gBrowser.tabs.filter(t => this.isFolderKeeper(t) && !t.group && !t.closing)) {
+        gBrowser.removeTab(t, { animate: false, skipPermitUnload: true });
+      }
+    }, 3000);
+    // a aba escondida nunca fica selecionada
+    gBrowser.tabContainer.addEventListener("TabSelect", () => {
+      let sel = gBrowser.selectedTab;
+      if (!this.isFolderKeeper(sel)) {
+        return;
+      }
+      let space = sel.getAttribute("liz-space") || this.activeSpaceId;
+      let rest = gBrowser.tabs
+        .filter(t => !t.pinned && !t.closing && !t.hidden && !this.isFolderKeeper(t) && !t.group?.collapsed && this.spaceOf(t) === space)
+        .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+      if (rest[0]) {
+        gBrowser.selectedTab = rest[0];
+      } else {
+        let nt = gBrowser.addTrustedTab("about:blank", { inBackground: false });
+        nt.setAttribute("liz-empty", "true");
+        this.setSpace(nt, space);
+      }
     });
   },
   initZenFeatures() {
@@ -2773,7 +2869,7 @@ Object.assign(LizBrowser, {
     });
     let used = new Set();
     gBrowser.tabs.forEach((t, i) => {
-      if (t.closing || t.getAttribute("liz-notes") || t.hasAttribute("liz-glance") || t.hasAttribute("liz-empty")) {
+      if (t.closing || t.getAttribute("liz-notes") || t.hasAttribute("liz-glance") || t.hasAttribute("liz-empty") || this.isFolderKeeper(t)) {
         return;
       }
       let g = t.group;

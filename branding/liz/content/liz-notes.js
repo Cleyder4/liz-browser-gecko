@@ -4,6 +4,13 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.1', date: 'dezembro de 2026',
+    summary: 'Pastas e espaços funcionando como no Zen: pasta vazia não some mais, e o espaço Novidades foi embora.',
+    new: [],
+    better: ['<b>Pastas como as do Zen</b>: fechar a última aba não apaga a pasta, ela fica esperando a próxima aba', 'As novidades abrem como <b>uma aba comum</b> no espaço em que você está'],
+    fix: ['As pastas sumiam quando a última aba delas era fechada', 'Dava para ficar preso no espaço Novidades, com as suas abas escondidas'],
+  },
+  {
     v: '1.4.0', date: 'dezembro de 2026',
     summary: 'O Liz agora fala 41 idiomas, e a barra de abas horizontal ficou mais arrumada.',
     new: ['<b>41 idiomas</b>, os mesmos do Zen: troque em Configurações › Idiomas (o padrão continua português do Brasil)'],

@@ -2,6 +2,11 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.1
+- Pastas como as do Zen: fechar a última aba de uma pasta não apaga mais a pasta. Ela fica vazia na barra lateral, esperando a próxima aba, e só some quando você escolhe "Excluir pasta" ou "Desfazer pasta".
+- O espaço Novidades e a pasta Liz Browser Updates deixaram de existir. As novidades abrem como uma aba comum no espaço em que você está, e o que estava no espaço Novidades volta para o seu primeiro espaço.
+- Corrigido: dava para ficar preso no espaço Novidades com as suas abas escondidas, parecendo que tinham sumido.
+
 ## 1.4.0
 - 41 idiomas embutidos, os mesmos do Zen (português, inglês, espanhol, francês, alemão, italiano, japonês, chinês, coreano, russo e outros). Troque em Configurações › Idiomas; o padrão continua português do Brasil.
 - Abas na horizontal: conta, extensões e o menu saíram da barra de endereço e foram para a fileira das abas, ao lado da Biblioteca.
