@@ -15,6 +15,8 @@
   Em português do Brasil, sem telemetria, para <b>Windows</b> e <b>Linux</b>.
 </p>
 
+<p align="center"><a href="https://cleyder4.github.io/liz-browser-gecko/"><b>Site do Liz</b></a> · <a href="../../releases/latest">Baixar</a> · <a href="https://cleyder4.github.io/liz-browser-gecko/patchnotes.html">Patch notes</a></p>
+
 <p align="center">
   <img src="docs/assets/print-principal.png" alt="Liz Browser com a barra lateral, Essenciais, espaço e pastas" width="90%">
 </p>
@@ -87,6 +89,25 @@ O motor do Firefox já tem partes centrais em Rust (Stylo para o CSS, WebRender 
   </tr>
   <tr>
     <td colspan="2" align="center"><b>Abas na horizontal</b> (o Zen não tem): espaços, Essenciais, pastas, abas, Biblioteca, conta, extensões e menu numa fileira só.</td>
+  </tr>
+</table>
+
+## Site
+
+O Liz tem um site próprio: **[cleyder4.github.io/liz-browser-gecko](https://cleyder4.github.io/liz-browser-gecko/)**. Lá estão o download para Windows e Linux, os recursos explicados com animações, a comparação de memória com o Zen e as [patch notes](https://cleyder4.github.io/liz-browser-gecko/patchnotes.html) de todas as versões.
+
+<p align="center">
+  <a href="https://cleyder4.github.io/liz-browser-gecko/"><img src="docs/assets/site-inicio.png" alt="Página inicial do site do Liz, com o cubo mágico em 3D" width="90%"></a>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://cleyder4.github.io/liz-browser-gecko/#recursos"><img src="docs/assets/site-recursos.png" alt="Recursos no site"></a></td>
+    <td width="50%"><a href="https://cleyder4.github.io/liz-browser-gecko/patchnotes.html"><img src="docs/assets/site-patchnotes.png" alt="Patch notes no site"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Recursos</b>: cada função com uma demonstração animada.</td>
+    <td align="center"><b>Patch notes</b>: o que mudou em cada versão, com o instalador dela.</td>
   </tr>
 </table>
 
