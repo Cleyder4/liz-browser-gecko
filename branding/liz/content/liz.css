@@ -1562,7 +1562,7 @@ tab.tabbrowser-tab[liz-empty] {
 #liz-intro .sub { margin: -8px 0 0; color: light-dark(#6c6879, #a7a2b3); line-height: 1.55; }
 #liz-intro .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 10px 0 4px; }
 #liz-intro .hero .sub { margin-top: -4px; }
-.liz-intro-cube { width: 92px; height: 92px; display: block; overflow: visible; animation: liz-cube-float 4s ease-in-out 1.2s infinite; }
+.liz-intro-cube { width: 92px; height: 92px; display: block; overflow: hidden; border-radius: 6px; animation: liz-cube-float 4s ease-in-out 1.2s infinite; }
 .liz-intro-cube rect { transform-box: fill-box; transform-origin: center; animation: liz-sq-in .55s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes liz-sq-in { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
 @keyframes liz-cube-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-3deg); } }
@@ -1674,3 +1674,26 @@ tab.tabbrowser-tab[liz-empty] {
 #liz-corner .btns button.primary:hover { filter: brightness(1.08); }
 #liz-corner .x { width: 24px; height: 24px; border-radius: 6px; font-size: 18px; line-height: 1; opacity: .6; background: transparent; flex: none; }
 #liz-corner .x:hover { opacity: 1; background: light-dark(rgba(20, 10, 40, .07), rgba(255, 255, 255, .1)); }
+
+/* 1.4.0: abas na horizontal. Os botoes do Liz na fileira das abas nao arrastam a janela
+   (clicar na Biblioteca era tratado como arrastar a barra de titulo: travava e redimensionava) */
+#tabbrowser-tabs .liz-space-footer,
+#tabbrowser-tabs .liz-space-footer *,
+#liz-top-icons,
+#liz-top-icons > * {
+  -moz-window-dragging: no-drag;
+}
+#liz-top-icons {
+  gap: 2px;
+  padding-inline: 2px 6px;
+}
+#liz-top-icons > #PanelUI-button {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+/* na horizontal a Biblioteca abre abaixo da fileira das abas, nao por cima dela */
+:root:not([liz-urlbar-sidebar]) #liz-library {
+  top: var(--liz-lib-top, 44px);
+  border-radius: 0 14px 14px 0;
+}

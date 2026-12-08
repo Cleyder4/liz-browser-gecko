@@ -29,7 +29,7 @@
 
   /* ================= cubo (abertura, topo e demonstracao) ================= */
   .bigcube { position: relative; width: 150px; height: 150px; }
-  .bigcube i { position: absolute; width: 30%; height: 30%; border-radius: 22%; transition: background-color .3s; }
+  .bigcube i { position: absolute; width: 30%; height: 30%; border-radius: 22%; }
   .bigcube i.turn { animation: twist .5s var(--ease); }
   @keyframes twist { 40% { transform: scale(.78) rotate(var(--tw, 90deg)); } }
   .bigcube.assemble i { animation: fly .9s var(--spring) both; }

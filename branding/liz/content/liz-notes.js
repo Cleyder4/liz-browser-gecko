@@ -4,6 +4,13 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.0', date: 'dezembro de 2026',
+    summary: 'O Liz agora fala 41 idiomas, e a barra de abas horizontal ficou mais arrumada.',
+    new: ['<b>41 idiomas</b>, os mesmos do Zen: troque em Configurações › Idiomas (o padrão continua português do Brasil)'],
+    better: ['Abas na horizontal: <b>conta, extensões e menu</b> foram para a fileira das abas, ao lado da Biblioteca', '<b>Mais nenhuma raposa</b>: o cubo do Liz no lugar das ilustrações do histórico, da conta e das extensões', '<b>Menos trabalho em segundo plano</b>: IA local, fotos das prévias de aba e sugestões patrocinadas desligadas', 'O cubo desta página gira <b>por camadas</b>, como um cubo mágico de verdade, e volta a se resolver'],
+    fix: ['Abas na horizontal: clicar na Biblioteca travava e redimensionava a janela', 'Abas na horizontal: o botão da conta voltava para a barra de endereço'],
+  },
+  {
     v: '1.3.9', date: 'dezembro de 2026',
     summary: 'As novidades abrem no espaço em que você está, e os Essenciais mostram o ícone de cada site desde a abertura.',
     new: [],
@@ -119,6 +126,7 @@ const RELEASES = [
 
 // destaques com demonstracao (demo: corner, notes, intro, icons, nofox, horiz, page, ou px:<icone>)
 const SPOT = [
+  { v: '1.4.0', demo: 'px:spark', title: '41 idiomas', text: 'Português, inglês, espanhol, francês, alemão, japonês, chinês e mais. Configurações › Idiomas.' },
   { v: '1.3.7', demo: 'colors', title: 'Cinza e Preto', text: 'Duas cores novas para o Liz, na introdução, no menu do espaço e em Configurações › Aparência › Cor do Liz.' },
   { v: '1.3.6', demo: 'page', title: 'Novidades com cara nova', text: 'Depois de atualizar, o cubo se monta e mostra a versão nova. Aqui embaixo, cada novidade ganhou uma demonstração animada.' },
   { v: '1.3.5', demo: 'corner', title: 'Aviso no canto', text: 'Versão nova? Um cartão aparece no canto inferior direito. Um clique em “Reiniciar e atualizar” e pronto.' },
@@ -198,22 +206,48 @@ function makeCube(box, colors = CUBE, assemble = false) {
     box.append(i); return i;
   });
   if (assemble) { box.classList.add('assemble'); setTimeout(() => box.classList.remove('assemble'), 1500); }
-  const turn = () => {
-    const col = Math.random() < .5, n = Math.floor(Math.random() * 3), dir = Math.random() < .5 ? 1 : 2;
+  // gira uma camada como num cubo de verdade: a fileira (ou coluna) desliza uma casa e a peca
+  // que sai por um lado entra pelo outro. m = [coluna?, indice, sentido +1/-1]
+  let busy = false;
+  const slide = ([col, n, d]) => new Promise((done) => {
+    if (busy) { done(); return; }
+    busy = true;
     const idx = [0, 1, 2].map((k) => (col ? k * 3 + n : n * 3 + k));
-    const vals = idx.map((i) => cur[i]);
-    idx.forEach((i, k) => {
-      cur[i] = vals[(k + dir) % 3];
-      const el = cells[i]; el.classList.remove('turn'); void el.offsetWidth;
-      el.style.setProperty('--tw', (dir === 1 ? 90 : -90) + 'deg'); el.style.animationDelay = k * 60 + 'ms'; el.classList.add('turn');
-      setTimeout(() => { el.style.background = cur[i]; }, 200 + k * 60);
-    });
-  };
-  return { cells, turn, box };
+    const step = box.clientWidth * .35;
+    const out = idx[d > 0 ? 2 : 0], at = (d > 0 ? -1 : 3) * 35 + '%';
+    const ghost = document.createElement('i');
+    ghost.style.left = col ? n * 35 + '%' : at; ghost.style.top = col ? at : n * 35 + '%'; ghost.style.background = cur[out];
+    box.append(ghost); box.style.overflow = 'hidden';
+    const tf = col ? `translateY(${d * step}px)` : `translateX(${d * step}px)`;
+    const an = [...idx.map((i) => cells[i]), ghost].map((e) => e.animate([{ transform: 'none' }, { transform: tf }], { duration: 420, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' }));
+    an[0].finished.then(() => {
+      const vals = idx.map((i) => cur[i]);
+      idx.forEach((i, j) => { cur[i] = vals[(j - d + 3) % 3]; cells[i].style.background = cur[i]; });
+      an.forEach((a) => a.cancel()); ghost.remove(); box.style.overflow = '';
+      busy = false; done();
+    }, () => { busy = false; done(); });
+  });
+  const randomMove = (last) => { let m; do m = [Math.random() < .5, Math.floor(Math.random() * 3), Math.random() < .5 ? 1 : -1]; while (last && last[0] === m[0] && last[1] === m[1]); return m; };
+  const turn = () => slide(randomMove());
+  return { cells, turn, slide, randomMove, box };
 }
+// embaralha algumas camadas, espera e desfaz na ordem contraria (o cubo volta resolvido), sem parar
 function spinForever(cube, every, delay = 0) {
   if (reduced) return;
-  setTimeout(() => setInterval(() => { if (!document.hidden) cube.turn(); }, every), delay);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const pause = every / 1800;
+  (async () => {
+    await wait(delay);
+    for (;;) {
+      if (document.hidden) { await wait(1000); continue; }
+      const ms = [];
+      for (let k = 0; k < 4; k++) ms.push(cube.randomMove(ms[ms.length - 1]));
+      for (const m of ms) { await cube.slide(m); await wait(160 * pause); }
+      await wait(900 * pause);
+      for (const m of ms.reverse()) { await cube.slide([m[0], m[1], -m[2]]); await wait(160 * pause); }
+      await wait(1700 * pause);
+    }
+  })();
 }
 
 // ================= particulas (confete em pixels e poeira) =================
@@ -361,7 +395,7 @@ function playSplash() {
   const ver = $('#splash-ver'); ver.textContent = '';
   [...CUR.v].forEach((ch, k) => ver.append(h(`<span style="animation-delay:${1.05 + k * .09}s">${ch}</span>`)));
   const cube = makeCube($('#splash-cube'), CUBE, true);
-  const turns = [1100, 1650, 2200, 2750].map((t) => setTimeout(cube.turn, t));
+  const turns = [1400, 1900, 2400, 2900].map((t) => setTimeout(cube.turn, t));
   let done = false;
   const finish = () => {
     if (done) return; done = true;

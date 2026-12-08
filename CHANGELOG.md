@@ -2,6 +2,15 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.0
+- 41 idiomas embutidos, os mesmos do Zen (português, inglês, espanhol, francês, alemão, italiano, japonês, chinês, coreano, russo e outros). Troque em Configurações › Idiomas; o padrão continua português do Brasil.
+- Abas na horizontal: conta, extensões e o menu saíram da barra de endereço e foram para a fileira das abas, ao lado da Biblioteca.
+- O cubo da página de novidades gira por camadas, como um cubo mágico de verdade: as fileiras e colunas deslizam, embaralham e voltam a se resolver.
+- Menos trabalho em segundo plano: o motor de IA local, as fotos das prévias de aba, a base de sugestões patrocinadas da barra de endereço e os experimentos da Mozilla ficam desligados. A barra lateral também para de se redesenhar a cada título de aba que muda enquanto as páginas carregam.
+- Mais nenhuma raposa: o cubo do Liz entrou no lugar das ilustrações que sobraram do Firefox (histórico, conta, painel de extensões, menu, navegação privativa e outras).
+- Abas na horizontal: o botão da conta não volta mais para a barra de endereço depois de um tempo.
+- Abas na horizontal: clicar na Biblioteca não trava mais nem redimensiona a janela, e ela abre logo abaixo das barras.
+
 ## 1.3.9
 - Depois de atualizar, as novidades abrem no espaço em que você está. Antes o Liz pulava para o espaço Novidades, que escondia as suas abas e parecia que elas tinham fechado.
 - Não se acumulam mais várias abas de novidades a cada atualização.

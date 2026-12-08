@@ -82,6 +82,12 @@ O motor do Firefox já tem partes centrais em Rust (Stylo para o CSS, WebRender 
     <td align="center"><b>Caixa de pesquisa</b> (Ctrl+T ou Nova aba): abas abertas, histórico, favoritos e comandos.</td>
     <td align="center"><b>Espiada</b> (Alt + clique num link): a página abre num cartão por cima da atual.</td>
   </tr>
+  <tr>
+    <td colspan="2"><img src="docs/assets/print-horizontal.png" alt="Liz com as abas na horizontal"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Abas na horizontal</b> (o Zen não tem): espaços, Essenciais, pastas, abas, Biblioteca, conta, extensões e menu numa fileira só.</td>
+  </tr>
 </table>
 
 ## Identidade visual

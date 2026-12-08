@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.9",
+  VERSION: "1.4.0",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -922,6 +922,9 @@ var LizBrowser = {
       document.documentElement.append(lib);
     }
     this._libSection = section;
+    // abas na horizontal: a Biblioteca comeca logo abaixo das barras do topo
+    let tb = document.getElementById("navigator-toolbox")?.getBoundingClientRect();
+    document.documentElement.style.setProperty("--liz-lib-top", Math.round(tb?.bottom || 0) + "px");
     let nav = lib.querySelector(".liz-lib-nav");
     nav.replaceChildren(
       this.el("html:div", { class: "liz-lib-sections" },
@@ -1509,7 +1512,64 @@ var LizBrowser = {
       document.documentElement.removeAttribute("liz-urlbar-sidebar");
     }
     this.placeWindowControls();
+    this.safe("topIcons", () => this.placeTopIcons());
     gURLBar?.updateLayoutBreakout?.();
+  },
+
+  // Abas na horizontal: conta, extensoes e o menu (que ficavam na barra de endereco, embaixo a direita)
+  // sobem para a fileira das abas, ao lado da Biblioteca. Na vertical voltam para o lugar delas.
+  TOP_ICONS: ["fxa-toolbar-menu-button", "unified-extensions-button", "PanelUI-button"],
+  placeTopIcons() {
+    let horizontal = !Services.prefs.getBoolPref("sidebar.verticalTabs", false);
+    let tabsBar = document.getElementById("TabsToolbar");
+    let items = tabsBar?.querySelector(":scope > .toolbar-items");
+    if (!items) {
+      return;
+    }
+    let box = document.getElementById("liz-top-icons");
+    if (!box) {
+      box = this.el("hbox", { id: "liz-top-icons", align: "center" });
+      items.after(box);
+    }
+    this._topIconHome ||= new Map();
+    for (let id of this.TOP_ICONS) {
+      let node = document.getElementById(id);
+      if (!node) {
+        continue;
+      }
+      if (horizontal && node.parentNode !== box) {
+        this._topIconHome.set(id, { parent: node.parentNode, next: node.nextSibling });
+        box.append(node);
+      } else if (!horizontal && node.parentNode === box) {
+        let home = this._topIconHome.get(id);
+        if (home?.parent?.isConnected) {
+          home.parent.insertBefore(node, home.next?.parentNode === home.parent ? home.next : null);
+        }
+      }
+    }
+    box.hidden = !horizontal;
+    // o Firefox recoloca alguns botoes (a conta, principalmente) quando o layout muda ou a conta
+    // atualiza: sempre que ele mexer num deles, a gente leva de volta para cima.
+    if (!this._topIconListener) {
+      this._topIconListener = {
+        onWidgetAfterDOMChange: node => {
+          if (node?.ownerGlobal === window && this.TOP_ICONS.includes(node.id)) {
+            setTimeout(() => this.safe("topIcons", () => this.placeTopIcons()), 0);
+          }
+        },
+      };
+      CustomizableUI.addListener(this._topIconListener);
+      window.addEventListener("unload", () => CustomizableUI.removeListener(this._topIconListener), { once: true });
+    }
+    if (horizontal) {
+      clearTimeout(this._topIconTimer);
+      this._topIconTimer = setTimeout(() => {
+        let fxa = document.getElementById("fxa-toolbar-menu-button");
+        if (fxa && fxa.parentNode !== box && !Services.prefs.getBoolPref("sidebar.verticalTabs", false)) {
+          this.safe("topIcons", () => this.placeTopIcons());
+        }
+      }, 1500);
+    }
   },
 
   // ------------------------------------------------------------------ botoes da janela (canto superior direito)
@@ -2370,7 +2430,10 @@ Object.assign(LizBrowser, {
       return;
     }
     gBrowser.tabContainer.addEventListener("TabAttrModified", e => {
-      if (e.detail?.changed?.some(a => a === "soundplaying" || a === "muted" || a === "label" || a === "image")) {
+      // titulo e icone mudam o tempo todo enquanto as paginas carregam: so importam na aba que esta tocando
+      let changed = e.detail?.changed || [];
+      if (changed.some(a => a === "soundplaying" || a === "muted") ||
+          (e.target === this._mediaTab && changed.some(a => a === "label" || a === "image"))) {
         if (e.target.soundPlaying) {
           this._mediaTab = e.target;
         }
@@ -3275,21 +3338,27 @@ Object.assign(LizBrowser, {
         g.style.transform = tr(nx, ny);
         return;
       }
-      // o da ponta sai pela borda e volta pelo outro lado
-      g.style.transform = m.row ? tr(x + m.dir * 0.6, y) : tr(x, y + m.dir * 0.6);
-      g.style.opacity = "0";
+      // como num cubo de verdade: a peca da ponta desliza para fora (cortada pela borda)
+      // enquanto uma copia dela entra pelo outro lado, junto com o resto da camada
+      let ghost = g.cloneNode(true);
+      ghost.firstChild.style.animation = "none";
+      ghost.style.transition = "none";
+      ghost.style.transform = m.row ? tr(nx - m.dir, ny) : tr(nx, ny - m.dir);
+      svg.append(ghost);
+      ghost.getBoundingClientRect();
+      ghost.style.transition = EASE;
+      ghost.style.transform = tr(nx, ny);
+      g.style.transform = m.row ? tr(x + m.dir, y) : tr(x, y + m.dir);
       setTimeout(() => {
         g.style.transition = "none";
-        g.style.transform = m.row ? tr(nx - m.dir * 0.6, ny) : tr(nx, ny - m.dir * 0.6);
-        g.getBoundingClientRect();
-        g.style.transition = EASE;
         g.style.transform = tr(nx, ny);
-        g.style.opacity = "1";
-      }, 200);
+        g.getBoundingClientRect();
+        ghost.remove();
+      }, 440);
     });
-    let reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // icone pequeno: gira mesmo com os efeitos de animacao do Windows desligados (igual ao site)
     let run = () => {
-      if (!svg.isConnected || reduce) {
+      if (!svg.isConnected) {
         return;
       }
       let moves = Array.from({ length: 5 }, () => ({ row: Math.random() < 0.5, idx: Math.floor(Math.random() * 3), dir: Math.random() < 0.5 ? 1 : -1 }));

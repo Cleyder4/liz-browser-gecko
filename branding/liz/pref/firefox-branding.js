@@ -45,6 +45,19 @@ pref("browser.sessionstore.interval", 30000);        // grava a sessao a cada 30
 pref("browser.cache.memory.capacity", 32768);        // ate 32 MB de cache em memoria (o resto fica no disco)
 pref("image.mem.decode_bytes_at_a_time", 65536);
 pref("gfx.webrender.all", true);
+// 1.4.0: menos trabalho em segundo plano, sem deixar a navegacao mais lenta
+pref("browser.ml.enable", false);                         // motor de IA local desligado (a traducao usa outro motor)
+pref("browser.tabs.hoverPreview.showThumbnails", false);  // a previa da aba mostra so o nome, sem tirar foto da pagina
+pref("browser.urlbar.quicksuggest.enabled", false);       // nao baixa nem guarda a base de sugestoes patrocinadas
+pref("browser.urlbar.trending.featureGate", false);
+pref("browser.urlbar.weather.featureGate", false);
+pref("browser.urlbar.addons.featureGate", false);
+pref("browser.urlbar.mdn.featureGate", false);
+pref("browser.urlbar.yelp.featureGate", false);
+pref("browser.urlbar.fakespot.featureGate", false);
+pref("browser.topsites.contile.enabled", false);
+pref("browser.search.serpEventTelemetryCategorization.enabled", false);
+pref("messaging-system.rsexperimentloader.enabled", false); // sem experimentos da Mozilla baixados em segundo plano
 
 // ---- Privacidade: sem telemetria, estudos ou anuncios
 pref("datareporting.healthreport.uploadEnabled", false);
