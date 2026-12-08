@@ -400,6 +400,11 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
 </style>
 </head>
 <body>
+<script>
+// abre sempre no início da página (o navegador costuma voltar para onde a pessoa parou); links com #seção continuam indo para a seção
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
+</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs><g id="logo">
