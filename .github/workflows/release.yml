@@ -24,6 +24,8 @@ concurrency:
 
 env:
   LIZ_UPDATE_REPO: ${{ github.repository }}
+  # os mesmos 41 idiomas do Zen (o padrao continua pt-BR pelo intl.locale.requested)
+  LIZ_LOCALES: "ar bg bs ca cs cy da de el en-GB es-ES et fa fi fr ga-IE he hu id is it ja ko lt nb-NO nl nn-NO pl pt-BR pt-PT ro ru sk sv-SE th tr uk vi zh-CN zh-TW"
 
 jobs:
   version:
@@ -57,8 +59,8 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
           sudo docker image prune --all --force || true
           df -h /
-      - name: Baixar o codigo do Firefox e a traducao pt-BR
-        run: python3 scripts/fetch-source.py --dest "$B"
+      - name: Baixar o codigo do Firefox e as traducoes
+        run: python3 scripts/fetch-source.py --dest "$B" --git-init --locales "$LIZ_LOCALES"
       - name: Aplicar o Liz
         run: python3 scripts/apply.py --src "$B/firefox" --platform linux --l10n-base "$B/l10n"
       - name: Preparar ferramentas (mach bootstrap)
@@ -67,13 +69,12 @@ jobs:
       - name: Compilar
         working-directory: ${{ env.B }}/firefox
         run: ./mach build
-      - name: Empacotar (pt-BR)
+      - name: Empacotar (todos os idiomas)
         working-directory: ${{ env.B }}/firefox
         run: |
           ./mach package
-          ./mach build merge-pt-BR
-          ./mach build installers-pt-BR
-          PKG=$(ls obj-liz/dist/liz-*.pt-BR.linux-x86_64.tar.* | head -n 1)
+          ./mach package-multi-locale --locales $LIZ_LOCALES
+          PKG=$(ls -t obj-liz/dist/liz-*.en-US.linux-x86_64.tar.* | head -n 1)
           sh "$GITHUB_WORKSPACE/scripts/package-linux.sh" "$PKG" "$GITHUB_WORKSPACE/liz-gecko-$VER-linux-x86_64.tar.xz"
       - uses: actions/upload-artifact@v4
         with:
@@ -81,8 +82,11 @@ jobs:
           path: liz-gecko-*-linux-x86_64.tar.xz
           if-no-files-found: error
 
+  # O instalador do Windows e gerado e publicado a partir do PC (scripts/gerar-instalador.sh).
+  # Aqui ele so roda a mao (Run workflow); nas tags o CI publica so o Linux.
   windows:
     needs: version
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.LIZ_WINDOWS_RUNNER || 'windows-2022' }}
     timeout-minutes: 360
     env:
@@ -130,7 +134,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, linux, windows]
+    needs: [version, linux]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     permissions:
@@ -147,9 +151,11 @@ jobs:
           # pega a secao "## VER" do CHANGELOG.md
           awk -v v="## $VER" 'index($0,v)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Liz Browser Gecko $VER" > notes.md
-          (cd out && sha256sum * > SHA256SUMS.txt)
+          (cd out && sha256sum * > SHA256SUMS-linux.txt)
       - uses: softprops/action-gh-release@v2
         with:
           name: Liz Browser Gecko ${{ needs.version.outputs.version }}
           body_path: notes.md
           files: out/*
+          # a versao ja pode ter sido publicada do PC com o instalador do Windows: so junta o Linux
+          append_body: false

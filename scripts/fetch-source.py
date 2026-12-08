@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--l10n-rev", default=open(os.path.join(ROOT, "L10N_REVISION")).read().strip())
     ap.add_argument("--git-init", action="store_true", help="transforma o codigo num repositorio git (o empacotamento no Windows pede)")
     ap.add_argument("--keep-archive", action="store_true")
+    ap.add_argument("--locales", default="pt-BR", help="idiomas do firefox-l10n a baixar, separados por espaco")
     a = ap.parse_args()
 
     dest = os.path.abspath(a.dest)
@@ -85,7 +86,7 @@ def main():
     l10n = os.path.join(dest, "l10n")
     if not os.path.isdir(os.path.join(l10n, ".git")):
         run("git", "clone", "--filter=blob:none", "--sparse", "--no-checkout", L10N_REPO, l10n)
-        run("git", "sparse-checkout", "set", "pt-BR", cwd=l10n)
+    run("git", "sparse-checkout", "set", *a.locales.split(), cwd=l10n)
     run("git", "fetch", "--depth", "1", "origin", a.l10n_rev, cwd=l10n)
     run("git", "checkout", "-q", a.l10n_rev, cwd=l10n)
     print(f"Pronto: {src} e {l10n}/pt-BR")
