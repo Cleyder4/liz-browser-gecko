@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Navegador baseado no Firefox, com a barra lateral no estilo do Zen.<br>
+  Navegador baseado no Firefox, com a barra lateral no estilo do Zen, ou com as abas na horizontal (o Zen não tem).<br>
   Espaços, Essenciais, pastas, espiada, modo compacto e uma caixa de pesquisa para tudo.<br>
   Em português do Brasil, sem telemetria, para <b>Windows</b> e <b>Linux</b>.
 </p>
@@ -35,6 +35,7 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 ## O que o Liz tem
 
 - **Introdução** na primeira abertura: tema, cor, abas na vertical ou na horizontal e ícone, com o cubo girando como um cubo mágico.
+- **Abas na vertical ou na horizontal**: o Liz tem os dois painéis, e o Zen só tem o vertical. Na horizontal fica tudo numa fileira no alto: espaços, Essenciais, abas, Biblioteca, conta, extensões e menu. Troque na introdução ou em *Configurações › Geral › Layout do navegador*.
 - **Espaços**: grupos de abas com nome e cor; `Alt+1..9`, `Ctrl+Alt+Q/E`, `Ctrl+Alt+←/→` ou `Ctrl + roda do mouse` na barra lateral para trocar.
 - **Essenciais**: abas fixadas em grade, iguais em todos os espaços; botão direito → *Voltar ao endereço fixado*.
 - **Pastas** (grupos de abas) com ícone, mover entre espaços, arrastar.
@@ -45,7 +46,7 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 - **Copiar endereço** (`Ctrl+Shift+C`) e **como Markdown** (`Ctrl+Alt+Shift+C`).
 - **Renomear aba**: clique duplo no nome da aba.
 - **Controle de mídia** no pé da barra lateral quando outra aba está tocando.
-- **Repouso**: botão "−" na aba descarrega da memória; abas em repouso ficam apagadas.
+- **Repouso**: botão "−" na aba descarrega da memória; abas paradas há 15 minutos vão para o repouso sozinhas (menos as fixadas, as que tocam som ou usam câmera). Abas em repouso ficam apagadas.
 - **Sync de espaços**: espaços, pastas, abas e Essenciais espelhados entre PCs na mesma Conta Firefox (motor próprio `lizspaces`).
 - Tela dividida, abas verticais, tradução local da página, `Ctrl+Tab` na ordem de uso.
 
@@ -67,7 +68,6 @@ O que deixa o Liz mais leve:
 - só 1 página antiga guardada na memória para o Voltar (`browser.sessionhistory.max_total_viewers = 1`);
 - sem processo de reserva, e abas do mesmo site dividem um processo (sites diferentes continuam separados);
 - cache em memória de até 32 MB (o resto fica no disco);
-- abas paradas há 15 minutos vão para o repouso sozinhas (menos as fixadas, as que tocam som, usam câmera ou têm formulário sem salvar), e o botão "−" põe uma aba em repouso na hora.
 
 O motor do Firefox já tem partes centrais em Rust (Stylo para o CSS, WebRender para desenhar a tela). O que mais pesa são as páginas abertas, não a casca do navegador: uma versão anterior do Liz feita em Rust sobre o WebView2 gastou praticamente o mesmo com 5 abas (~1,4 GB). Detalhes e método em [`docs/memoria.md`](docs/memoria.md); para repetir a medida, rode `scripts/local/comparar-zen.ps1`.
 
