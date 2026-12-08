@@ -2,6 +2,9 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.3.8
+- Os Essenciais (Discord, GitHub, Google...) mostram o ícone do site mesmo antes de carregar, em vez da letra provisória.
+
 ## 1.3.7
 - Cores Cinza e Preto na introdução e no menu do espaço (o cinza azulado de antes virou Prata).
 - Nova opção Cor do Liz em Configurações › Aparência: a cor escolhida pinta todos os espaços.

@@ -4,6 +4,13 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.3.8', date: 'dezembro de 2026',
+    summary: 'Os Essenciais mostram o ícone de cada site desde a abertura.',
+    new: [],
+    better: [],
+    fix: ['Os Essenciais (Discord, GitHub, Google…) mostravam só a letra do site até você abrir cada um'],
+  },
+  {
     v: '1.3.7', date: 'dezembro de 2026',
     summary: 'Cinza e Preto entre as cores do Liz, que agora também podem ser escolhidas nas Configurações.',
     new: [

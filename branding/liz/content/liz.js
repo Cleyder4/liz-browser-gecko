@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.3.7",
+  VERSION: "1.3.8",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -354,6 +354,48 @@ var LizBrowser = {
           )
         )
       );
+    }
+  },
+
+  // Abas fixadas (Essenciais) que ainda nao carregaram mostram o icone do site, nao a letra provisoria:
+  // pega o icone guardado no historico ou, se nao houver, baixa o favicon.ico do site uma vez.
+  async refreshEssentialIcons() {
+    for (let t of [...gBrowser.tabs]) {
+      if (!t.pinned || t.closing) {
+        continue;
+      }
+      let url = this.tabUrl(t);
+      if (!/^https?:/.test(url)) {
+        continue;
+      }
+      let img = t.getAttribute("image") || "";
+      let letter = img.startsWith("data:image/svg+xml") && decodeURIComponent(img).includes('rx="3" fill=');
+      if (img && !letter) {
+        continue;
+      }
+      try {
+        let page = Services.io.newURI(url);
+        let fav = await PlacesUtils.favicons.getFaviconForPage(page).catch(() => null);
+        let src = fav?.dataURI?.spec;
+        if (!src) {
+          let r = await fetch(page.prePath + "/favicon.ico", { credentials: "omit" });
+          let blob = r.ok ? await r.blob() : null;
+          if (blob && blob.size && /image/.test(blob.type || "image")) {
+            src = await new Promise(res => {
+              let fr = new FileReader();
+              fr.onload = () => res(fr.result);
+              fr.onerror = () => res(null);
+              fr.readAsDataURL(blob.type ? blob : new Blob([blob], { type: "image/x-icon" }));
+            });
+          }
+        }
+        // a aba pode ter carregado nesse meio tempo e ja ter o icone dela
+        if (src && !t.closing && (t.getAttribute("image") || "") === img) {
+          gBrowser.setIcon(t, src);
+        }
+      } catch (e) {
+        console.warn("Liz: icone do Essencial", url, e);
+      }
     }
   },
 
@@ -1706,6 +1748,7 @@ var LizBrowser = {
     let first = BrowserWindowTracker.getOrderedWindows({ private: false }).length <= 1;
     if (first) {
       this.safe("essentials", () => this.seedEssentials());
+      setTimeout(() => this.refreshEssentialIcons(), 1500);
       this.safe("updates", () => this.ensureUpdates());
       this.safe("updater", () => this.startUpdater());
       this.safe("intro", () => this.maybeIntro());

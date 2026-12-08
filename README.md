@@ -53,17 +53,21 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 
 O Liz usa o mesmo motor do Zen (Gecko, do Firefox), mas vem mais enxuto. Medido no mesmo PC, cada navegador num perfil novo, com as mesmas páginas (média de 2 rodadas):
 
-| | Liz Gecko 1.3.2 | Zen 1.25.1b | Diferença |
+| | Liz Gecko 1.3.7 | Zen 1.25.1b | Diferença |
 |---|---|---|---|
-| 1 aba | **~775 MB** · 10–12 processos | ~1.375 MB · 15 processos | **−44%** |
-| 5 abas | **~1.385 MB** · 15 processos | ~2.275 MB · 25 processos | **−39%** |
+| 1 aba | **~700 MB** · 7 processos | ~1.350 MB · 15 processos | **−48%** |
+| 5 abas | **~1.315 MB** · 12 processos | ~2.145 MB · 22–25 processos | **−39%** |
+
+Medido em 7/12/2026. Na 1.3.6, antes dos ajustes de memória da 1.3.7, eram ~815 MB com 1 aba e ~1.335 MB com 5 abas.
 
 O que deixa o Liz mais leve:
 
 - no máximo 6 processos de página (`dom.ipc.processCount`);
 - sem telemetria, sem IA local do Firefox e sem Pocket;
-- menos páginas antigas guardadas na memória (`browser.sessionhistory.max_total_viewers = 2`);
-- abas paradas descarregadas quando a memória aperta, e o botão "−" para pôr uma aba em repouso na hora.
+- só 1 página antiga guardada na memória para o Voltar (`browser.sessionhistory.max_total_viewers = 1`);
+- sem processo de reserva, e abas do mesmo site dividem um processo (sites diferentes continuam separados);
+- cache em memória de até 32 MB (o resto fica no disco);
+- abas paradas há 15 minutos vão para o repouso sozinhas (menos as fixadas, as que tocam som, usam câmera ou têm formulário sem salvar), e o botão "−" põe uma aba em repouso na hora.
 
 O motor do Firefox já tem partes centrais em Rust (Stylo para o CSS, WebRender para desenhar a tela). O que mais pesa são as páginas abertas, não a casca do navegador: uma versão anterior do Liz feita em Rust sobre o WebView2 gastou praticamente o mesmo com 5 abas (~1,4 GB). Detalhes e método em [`docs/memoria.md`](docs/memoria.md); para repetir a medida, rode `scripts/local/comparar-zen.ps1`.
 
