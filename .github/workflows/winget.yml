@@ -1,0 +1,41 @@
+# Manda cada versao nova do Liz para o winget (microsoft/winget-pkgs) sozinho.
+# Roda quando uma Release e publicada (o PC publica a Release com o instalador do Windows).
+#
+# Precisa, uma vez so:
+#   1. a primeira versao ja aceita no winget (LizBrowser.LizBrowser);
+#   2. um fork de microsoft/winget-pkgs na organizacao liz-browser;
+#   3. o segredo WINGET_TOKEN (token classico com o escopo public_repo) em
+#      Settings > Secrets and variables > Actions.
+# Sem o segredo o job e pulado, sem erro.
+name: Winget
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da Release (ex.: v1.4.1)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Conferir o token
+        id: tok
+        env:
+          T: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -n "$T" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "::notice::WINGET_TOKEN nao configurado; pulando o winget"; fi
+      - if: steps.tok.outputs.ok == 'true'
+        uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: LizBrowser.LizBrowser
+          installers-regex: '-windows-x64-setup\.exe$'
+          release-tag: ${{ inputs.tag || github.event.release.tag_name }}
+          max-versions-to-keep: 3
+          token: ${{ secrets.WINGET_TOKEN }}
