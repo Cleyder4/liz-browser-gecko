@@ -490,7 +490,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
   <div class="reveal">
    <h2>Mesmo motor do Zen, bem mais leve</h2>
    <p class="intro">Medido no mesmo PC, cada navegador num perfil novo, com as mesmas páginas (média de 2 rodadas). O Liz limita os processos de página e vem sem telemetria, sem a IA local do Firefox e sem Pocket.</p>
-   <p class="intro" style="font-size:14px">Liz Gecko 1.3.2 contra Zen 1.25.1b.</p>
+   <p class="intro" style="font-size:14px">Liz Gecko 1.3.7 contra Zen 1.25.1b, medido em 7/12/2026.</p>
   </div>
   <div class="mem reveal" id="mem"></div>
  </div>
@@ -952,12 +952,12 @@ cd ../b/firefox
  }
 
  // memória: Liz x Zen
- const mem = [["1 aba", 775, 1375, "10–12", "15"], ["5 abas", 1385, 2275, "15", "25"]];
+ const mem = [["1 aba", 700, 1350, "7", "15"], ["5 abas", 1315, 2145, "12", "22–25"]];
  const fmt = n => n.toLocaleString("pt-BR") + " MB";
  document.getElementById("mem").innerHTML = mem.map(([t, liz, zen, pl, pz]) =>
   '<div class="mrow"><h3>' + t + ' <span class="saving">' + Math.round((liz/zen - 1)*100) + "%</span></h3>" +
-  '<div class="mb"><span class="lbl">Liz</span><div class="trk"><i class="liz" style="--w:' + (liz/2275*100) + '%"></i></div><b>' + fmt(liz) + "</b></div>" +
-  '<div class="mb"><span class="lbl">Zen</span><div class="trk"><i class="zen" style="--w:' + (zen/2275*100) + '%"></i></div><b>' + fmt(zen) + "</b></div>" +
+  '<div class="mb"><span class="lbl">Liz</span><div class="trk"><i class="liz" style="--w:' + (liz/2145*100) + '%"></i></div><b>' + fmt(liz) + "</b></div>" +
+  '<div class="mb"><span class="lbl">Zen</span><div class="trk"><i class="zen" style="--w:' + (zen/2145*100) + '%"></i></div><b>' + fmt(zen) + "</b></div>" +
   '<p class="pcap">' + pl + " processos no Liz, " + pz + " no Zen</p></div>").join("");
 
  // prints
