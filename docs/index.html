@@ -421,7 +421,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
  <div class="bgwrap"><canvas id="gl" aria-hidden="true"></canvas></div>
  <div class="pin">
   <div class="copy">
-   <span class="tag px"><b>v<span class="js-ver">1.3.5</span></b>Nova introdução e ícones do Liz</span>
+   <span class="tag px"><b>v<span class="js-ver">1.3.9</span></b>Nova introdução e ícones do Liz</span>
    <div class="beats">
     <div class="beat on">
      <h1>Suas abas estão uma bagunça?</h1>
@@ -554,7 +554,7 @@ cd ../b/firefox
 {
  // ===== Repositório do Liz no GitHub =====
  const REPO = "Cleyder4/liz-browser-gecko";
- const VERSION = "1.3.5"; // trocado sozinho pela versão da última Release quando o site está no ar
+ const VERSION = "1.3.9"; // trocado sozinho pela versão da última Release quando o site está no ar
 
  const gh = "https://github.com/" + REPO;
  const rel = gh + "/releases/latest";
@@ -969,11 +969,11 @@ cd ../b/firefox
  tabs.forEach((b, i) => { b.addEventListener("click", () => show(i)); b.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = (i + d + 3) % 3; tabs[n].focus(); show(n); } }); });
 
  const news = [
-  ["1.3.5", "dez 2026", ["O aviso de versão nova aparece num cartão no canto inferior direito, com “Reiniciar e atualizar” e “Ver novidades”.", "Depois de atualizar, a aba de novidades abre sozinha."]],
-  ["1.3.4", "dez 2026", ["Introdução na primeira abertura: boas-vindas com o cubo girando, depois tema, cor, abas na vertical ou horizontal e ícone do navegador."]],
-  ["1.3.3", "dez 2026", ["Os ícones do Liz (cubo, cubo LGBTQIAPN+, sapinho, gatinho e cachorrinho) em Configurações › Aparência › Mais ícones.", "Sem logos do Firefox ou da Mozilla: tudo virou o cubo do Liz.", "Abas na horizontal voltam a ter uma fileira só."]],
-  ["1.3.2", "dez 2026", ["O atualizador já vem apontando para as Releases do GitHub.", "Comparação de memória com o Zen: cerca de 40% menos RAM com as mesmas páginas.", "A caixa de pesquisa voltou a mostrar “Pesquisar no Google”."]],
-  ["1.3.0", "dez 2026", ["Versão para Linux (x86_64), com install.sh sem sudo.", "Espiada: Alt + clique num link abre a página num cartão.", "Renomear aba, controle de mídia na barra lateral e atalhos do Zen."]]
+  ["1.3.9", "dez 2026", ["Depois de atualizar, as novidades abrem no espaço em que você está. Antes o Liz pulava para o espaço Novidades, que escondia as suas abas e parecia que elas tinham fechado.", "Não se acumulam mais várias abas de novidades a cada atualização.", "Os Essenciais (Discord, GitHub, Google...) mostram o ícone do site mesmo antes de carregar, em vez da letra provisória."]],
+  ["1.3.7", "dez 2026", ["Cores Cinza e Preto na introdução e no menu do espaço (o cinza azulado de antes virou Prata).", "Nova opção Cor do Liz em Configurações › Aparência: a cor escolhida pinta todos os espaços."]],
+  ["1.3.6", "dez 2026", ["Página de novidades refeita: depois de atualizar, uma abertura animada monta o cubo, gira como um cubo mágico e mostra a versão nova, com confete em pixels.", "Cada destaque ganhou uma demonstração animada (aviso no canto, novidades abrindo sozinhas, introdução, ícones, cubo no lugar da raposa, barra horizontal).", "Histórico por versão: escolha a versão na barra e veja o que é Novo, Melhorado e Corrigido.", "As animações aparecem mesmo com os efeitos de animação do Windows desligados.", "Depois de atualizar, o Liz vai direto para a aba de novidades, mesmo que a sessão restaurada tente voltar para outra aba.", "O Liz sempre abre maximizado."]],
+  ["1.3.5", "dez 2026", ["O aviso de versão nova aparece num cartão no canto inferior direito (com “Reiniciar e atualizar” e \"Ver novidades\"), em vez da barra em cima da página.", "Depois de atualizar, a aba de novidades abre sozinha."]],
+  ["1.3.4", "dez 2026", ["Introdução na primeira abertura, igual à do Liz original: boas-vindas com o cubo girando como um cubo mágico, depois tema (escuro, claro ou automático), cor, abas na vertical ou na horizontal e ícone do navegador. Dá para ver de novo no menu do cubo › Ver introdução."]]
  ];
  document.getElementById("news").innerHTML = news.map(([v, d, items], k) =>
   "<details" + (k === 0 ? " open" : "") + "><summary>Versão " + v + " <span>" + d + "</span></summary><ul>" + items.map(x => "<li>" + x + "</li>").join("") + "</ul></details>").join("")
