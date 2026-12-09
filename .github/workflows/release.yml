@@ -83,7 +83,7 @@ jobs:
           ./mach package-multi-locale --locales $LIZ_LOCALES
           PKG=$(ls -t obj-liz/dist/liz-*.en-US.linux-x86_64.tar.* | head -n 1)
           sh "$GITHUB_WORKSPACE/scripts/package-linux.sh" "$PKG" "$GITHUB_WORKSPACE/liz-gecko-$VER-linux-x86_64.tar.xz"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: liz-linux
           path: liz-gecko-*-linux-x86_64.tar.xz
@@ -156,7 +156,7 @@ jobs:
           ./mach build installers-pt-BR
           SETUP=$(ls obj-liz/dist/install/sea/liz-*.pt-BR.win64.installer.exe obj-liz/dist/liz-*.pt-BR.win64.installer.exe 2>/dev/null | head -n 1)
           cp "$SETUP" "$(cygpath "$GITHUB_WORKSPACE")/liz-gecko-$VER-windows-x64-setup.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         id: unsigned
         with:
           name: liz-windows-unsigned
@@ -192,7 +192,7 @@ jobs:
             version: ${{ toJSON(needs.version.outputs.version) }}
       - name: Conferir
         run: ls -la signed && test -n "$(ls signed/liz-gecko-*-windows-x64-setup.exe)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: liz-windows
           path: signed/liz-gecko-*-windows-x64-setup.exe
