@@ -209,18 +209,18 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: liz-linux
           path: out
       # Windows compilado aqui: o assinado, se a SignPath estiver ligada; senao o sem assinatura
       - if: needs.sign-windows.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: liz-windows
           path: out
       - if: needs.windows.result == 'success' && needs.sign-windows.result != 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: liz-windows-unsigned
           path: out
