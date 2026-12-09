@@ -342,7 +342,7 @@ function rollVersion(el, v) {
 }
 function countUp() {
   [['new', CUR.new.length], ['better', CUR.better.length], ['fix', CUR.fix.length]].forEach(([key, end], k) => {
-    const el = $(`[data-count="${key}"]`); const t0 = performance.now() + 400 + k * 140;
+    const el = $(`[data-count="${key}"]`); if (!el) return; const t0 = performance.now() + 400 + k * 140;
     const step = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / 900)); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
@@ -365,7 +365,7 @@ function demo(kind) {
   }
 }
 const spot = $('#spot');
-SPOT.forEach((s, k) => {
+if (spot) SPOT.forEach((s, k) => {
   const card = h(`<article class="hl${s.big ? ' big' : ''}" style="--d:${(k % 3) * .09}s">
     <span class="ver${s.v === CUR.v ? ' now' : ''}">${s.v === CUR.v ? 'NOVO · ' : ''}${s.v}</span>
     <div class="stage">${demo(s.demo)}</div>
@@ -406,7 +406,7 @@ RELEASES.forEach((r, k) => {
 const firstTab = tabs.querySelector('button');
 
 // ================= recursos =================
-FEATURES.forEach(([ico, t, d], k) => $('#feat').append(h(`<div class="fc rv" style="--d:${(k % 4) * .06}s"><div class="tile">${pxSvg(PX[ico])}</div><div><b>${t}</b><span>${d}</span></div></div>`)));
+if ($('#feat')) FEATURES.forEach(([ico, t, d], k) => $('#feat').append(h(`<div class="fc rv" style="--d:${(k % 4) * .06}s"><div class="tile">${pxSvg(PX[ico])}</div><div><b>${t}</b><span>${d}</span></div></div>`)));
 
 // ================= entrada ao rolar =================
 const io = new IntersectionObserver((es) => es.forEach((e) => {

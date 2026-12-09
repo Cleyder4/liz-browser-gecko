@@ -653,11 +653,28 @@ var LizBrowser = {
       tab = gBrowser.addTrustedTab(notesUrl, { inBackground: true, lazyTabTitle: "Novidades do Liz Browser " + this.VERSION });
     }
     tab.setAttribute("liz-notes", "true");
-    if (tab.group) {
-      gBrowser.ungroupTab(tab);
-    }
     this.setSpace(tab, this.activeSpaceId);
     gBrowser.showTab(tab);
+    // 1.4.4: a aba de novidades fica dentro da pasta "Liz Patch Notes" do espaco atual
+    this.safe("notesFolder", () => {
+      let label = "Liz Patch Notes";
+      let folder = gBrowser.tabGroups.find(g => g.label === label && g.tabs.some(t => this.spaceOf(t) === this.activeSpaceId));
+      if (tab.group && tab.group !== folder) {
+        gBrowser.ungroupTab(tab);
+      }
+      if (!folder) {
+        folder = gBrowser.addTabGroup([tab], { label, color: "purple", insertBefore: tab });
+        folder?.classList.add("liz-folder");
+        if (folder) {
+          this.safe("folderMore", () => this.addFolderMoreButton(folder));
+        }
+      } else if (tab.group !== folder) {
+        gBrowser.moveTabToExistingGroup(tab, folder);
+      }
+      if (folder) {
+        folder.collapsed = false;
+      }
+    });
     gBrowser.selectedTab = tab;
     if (updated) {
       // a sessao restaurada as vezes devolve o foco para a aba antiga logo depois: volta para as novidades
@@ -806,6 +823,52 @@ var LizBrowser = {
       }
     } catch (e) {
       console.error("Liz: icone do Windows", e);
+    }
+    this.updateWindowsShortcutIcons(key);
+  },
+  // 1.4.4: o Firefox so troca o icone dos atalhos que ele mesmo criou (e nunca os de "todos os
+  // usuarios"), entao o atalho da area de trabalho, o fixado na barra de tarefas e o do menu Iniciar
+  // continuavam com o icone antigo. Aqui o Liz troca o icone de todo atalho que abre o liz.exe.
+  async updateWindowsShortcutIcons(key = Services.prefs.getStringPref("liz.ui.logo", "cube")) {
+    if (!this.isWindows) {
+      return;
+    }
+    try {
+      let { ICON_CATALOG } = ChromeUtils.importESModule("moz-src:///browser/components/shell/CustomIconManager.sys.mjs");
+      let id = key === "cube" ? 0 : ICON_CATALOG[key]?.iconResourceId;
+      if (id === undefined) {
+        return;
+      }
+      let exe = Services.dirsvc.get("XREExeF", Ci.nsIFile).path;
+      let q = v => "'" + String(v).replaceAll("'", "''") + "'";
+      let script = [
+        "$ErrorActionPreference = 'SilentlyContinue'",
+        `$exe = ${q(exe)}`,
+        `$icon = ${q(id ? `${exe},-${id}` : `${exe},0`)}`,
+        "$sh = New-Object -ComObject WScript.Shell",
+        "$dirs = @([Environment]::GetFolderPath('StartMenu'), [Environment]::GetFolderPath('CommonStartMenu'), [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory'), (Join-Path $env:APPDATA 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar'))",
+        "$n = 0",
+        "foreach ($d in $dirs) { if (-not $d -or -not (Test-Path $d)) { continue }; Get-ChildItem -Path $d -Filter *.lnk -Recurse | ForEach-Object { $l = $sh.CreateShortcut($_.FullName); if ($l.TargetPath -ieq $exe -and $l.IconLocation -ne $icon) { $l.IconLocation = $icon; try { $l.Save(); $n++ } catch {} } } }",
+        "if ($n) { Start-Process -WindowStyle Hidden -FilePath (Join-Path $env:SystemRoot 'System32/ie4uinit.exe') -ArgumentList '-show' }",
+      ].join(String.fromCharCode(10));
+      let bytes = new Uint8Array(script.length * 2);
+      for (let i = 0; i < script.length; i++) {
+        let c = script.charCodeAt(i);
+        bytes[i * 2] = c & 255;
+        bytes[i * 2 + 1] = c >> 8;
+      }
+      let b64 = btoa(Array.from(bytes, b => String.fromCharCode(b)).join(""));
+      let ps = Services.dirsvc.get("WinD", Ci.nsIFile);
+      for (let part of ["System32", "WindowsPowerShell", "v1.0", "powershell.exe"]) {
+        ps.append(part);
+      }
+      let proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+      proc.init(ps);
+      proc.startHidden = true;
+      proc.noShell = true;
+      proc.runAsync(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-EncodedCommand", b64], 6);
+    } catch (e) {
+      console.error("Liz: icone dos atalhos", e);
     }
   },
   applyLogo() {
@@ -2134,6 +2197,9 @@ var LizBrowser = {
       let key = id === "default" ? "cube" : id;
       if ((key === "cube" || this.ICONS[key] || key === "pride") && Services.prefs.getStringPref("liz.ui.logo", "cube") !== key) {
         Services.prefs.setStringPref("liz.ui.logo", key);
+        if (this === window.LizBrowser && Services.wm.getMostRecentWindow("navigator:browser") === window) {
+          this.updateWindowsShortcutIcons(key);
+        }
       }
     } else if (data === "liz.ui.color") {
       // escolhida em Configuracoes > Aparencia > Cor do Liz (ou na introducao): pinta todos os espacos
@@ -2153,7 +2219,22 @@ var LizBrowser = {
     }
   },
 
+  // 1.4.4: os sites veem o Liz como um Firefox comum (como o Zen faz). Com o "Liz/x" no fim do
+  // user agent, o Google as vezes mandava a versao antiga e simples da pagina.
+  setFirefoxUserAgent() {
+    let def = Services.prefs.getDefaultBranch("");
+    if (Services.prefs.prefHasUserValue("general.useragent.override") || def.getStringPref("general.useragent.override", "")) {
+      return;
+    }
+    let ua = Cc["@mozilla.org/network/protocol;1?name=http"].getService(Ci.nsIHttpProtocolHandler).userAgent;
+    let clean = ua.replace(/\s+Liz\/[0-9.]+\s*$/, "");
+    if (clean !== ua && /Firefox\/[0-9.]+$/.test(clean)) {
+      def.setStringPref("general.useragent.override", clean);
+    }
+  },
+
   async init() {
+    this.safe("userAgent", () => this.setFirefoxUserAgent());
     // perfil novo (nenhum espaco salvo ainda): mostra a introducao
     this._freshProfile = !Services.prefs.prefHasUserValue("liz.spaces");
     if (!Services.prefs.getBoolPref("liz.ui.enabled", true) || !window.toolbar.visible) {
@@ -2186,6 +2267,15 @@ var LizBrowser = {
     this.safe("library", () => this.initLibrary());
     this.safe("dragImage", () => this.initFolderDragImage());
     this.safe("zenFeatures", () => this.initZenFeatures());
+    // icone escolhido diferente do cubo: confere os atalhos do Windows uma vez por sessao
+    this.safe("shortcutIcons", () => {
+      if (!Services.prefs.getStringPref("liz.ui.logo", "cube").startsWith("cube") && !LizBrowser._shortcutsChecked) {
+        let wins = [...Services.wm.getEnumerator("navigator:browser")];
+        if (wins.length === 1) {
+          this.updateWindowsShortcutIcons();
+        }
+      }
+    });
     for (let ev of ["TabOpen", "TabSelect", "SSTabRestoring", "TabUnpinned", "TabGrouped", "TabUngrouped", "TabGroupCreate", "TabGroupRemoved"]) {
       gBrowser.tabContainer.addEventListener(ev, this);
     }

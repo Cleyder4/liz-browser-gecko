@@ -253,6 +253,34 @@
   footer a { color: var(--accent2); text-decoration: none; }
   footer button { appearance: none; border: 0; font: inherit; color: var(--accent2); background: none; padding: 0; cursor: pointer; }
   @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+
+  /* 1.4.4: pagina minimalista: so a versao, o resumo e a lista do que mudou */
+  main { width: min(720px, 100% - 48px); padding: 72px 0 80px; }
+  .hero { grid-template-columns: auto 1fr; gap: 26px; min-height: 0; }
+  .hero .bigcube { width: 72px; height: 72px; }
+  .hero h1 { font-size: 34px; letter-spacing: -.8px; margin: 4px 0 6px; }
+  .lede { font-size: 15.5px; }
+  .eyebrow .dot { display: none; }
+  .eyebrow { padding: 0; background: none; box-shadow: none; font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--dim); }
+  .sec { margin: 52px 0 14px; }
+  .sec::after { display: none; }
+  .release { margin-top: 40px; display: block; }
+  .release .head { margin-bottom: 18px; gap: 10px; }
+  .release .head h2 { font-size: 15px; font-weight: 650; letter-spacing: 0; }
+  .release .head span { font-size: 13px; }
+  .release .head .tag { display: none; }
+  .release .summary { display: none; }
+  .grp { padding: 0; margin: 0 0 26px; background: none; box-shadow: none; border-radius: 0; }
+  .grp h3 { margin: 0 0 4px; font-size: 13px; }
+  .grp h3 .k { padding: 0; background: none; color: var(--kc); font-size: 12px; letter-spacing: 1.4px; }
+  .grp h3 small { display: none; }
+  .grp li { padding: 8px 0 8px 18px; font-size: 14.5px; border-top: 0; }
+  .grp li::before { left: 0; top: 17px; width: 6px; height: 6px; border-radius: 50%; box-shadow: none; }
+  .tabs { position: static; background: none; box-shadow: none; padding: 0; gap: 6px; flex-wrap: wrap; overflow: visible; }
+  .tabs .pill { display: none; }
+  .tabs button { padding: 5px 12px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
+  .tabs button.on { color: var(--fg); box-shadow: inset 0 0 0 1px var(--accent); }
+  footer { margin-top: 48px; border-top: 0; padding-top: 0; justify-content: flex-start; }
 </style>
 </head>
 <body>
@@ -266,8 +294,6 @@
   <div class="bar"></div>
 </div>
 
-<div class="aurora"><i></i><i></i><i></i></div>
-<div class="grid"></div>
 <canvas id="fx"></canvas>
 
 <main>
@@ -277,28 +303,17 @@
       <span class="eyebrow rv"><span class="dot"></span><span id="eyebrow">Novidades</span></span>
       <h1 class="rv" style="--d:.06s">Liz Browser <span class="v" id="hero-ver"></span></h1>
       <p class="lede rv" style="--d:.12s" id="lede"></p>
-      <div class="chips rv" style="--d:.18s">
-        <div class="chip new"><b data-count="new">0</b><span>novidades</span></div>
-        <div class="chip better"><b data-count="better">0</b><span>melhorias</span></div>
-        <div class="chip fix"><b data-count="fix">0</b><span>correções</span></div>
-      </div>
     </div>
   </section>
 
-  <h2 class="sec rv">Destaques recentes</h2>
-  <div class="spot" id="spot"></div>
-
-  <h2 class="sec rv">Todas as versões</h2>
-  <div class="tabs rv" id="tabs"><span class="pill"></span></div>
   <div class="release" id="release"></div>
 
-  <h2 class="sec rv">O que o Liz tem</h2>
-  <div class="feat" id="feat"></div>
+  <h2 class="sec rv">Versões anteriores</h2>
+  <div class="tabs rv" id="tabs"><span class="pill"></span></div>
 
   <footer class="rv">
-    <span>Esta página abre no espaço em que você está (menu do cubo › Novidades desta versão).</span>
     <button id="replay">Ver a abertura de novo</button>
-    <a href="https://github.com/liz-browser/liz-browser.github.io/releases" target="_blank">Versões no GitHub</a>
+    <a href="https://liz-browser.github.io/patchnotes.html" target="_blank">Todas as novidades no site</a>
   </footer>
 </main>
 <script src="chrome://branding/content/liz-notes.js"></script>

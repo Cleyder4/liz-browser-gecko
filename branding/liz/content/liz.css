@@ -933,8 +933,13 @@ tab-group[liz-other-space] {
 :root[liz-urlbar-sidebar] #sidebar-button[liz-compact-on] {
   opacity: 0.6;
 }
-@media (prefers-reduced-motion: reduce) {
-  :root[liz-compact] #browser > #sidebar-container { transition: none; }
+/* 1.4.4: a barra do modo compacto desliza sempre, mesmo com as animacoes do Windows desligadas
+   (antes ela aparecia e sumia de uma vez nesse caso) */
+:root[liz-compact] #browser > #sidebar-container {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+}
+:root[liz-compact]:not([liz-compact-hold], [liz-compact-show], [liz-compact-empty], [liz-sc-open]) #browser > #sidebar-container {
+  transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease 0.04s !important;
 }
 :root[liz] #tabbrowser-tabs[orient="vertical"] .tab-group-label-container[dragtarget] {
   margin-block-start: 0 !important;
@@ -2080,6 +2085,18 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 }
 
 /* 1.4.3: a barra lateral nao fica estreita a ponto de recolher (e sumir) ao arrastar a borda */
-:root[liz-urlbar-sidebar] sidebar-main[expanded] {
+:root[liz-urlbar-sidebar]:has(#tabbrowser-tabs[orient="vertical"]) sidebar-main[expanded] {
   min-width: 180px !important;
+}
+
+/* 1.4.4: abas na horizontal: a Biblioteca fica junto dos outros icones (o espaco vazio entre eles
+   era uma "mola" do Firefox na fileira das abas) */
+:root[liz] #TabsToolbar-customization-target > toolbarspring {
+  display: none !important;
+}
+#tabbrowser-tabs[orient="horizontal"] .liz-space-footer {
+  padding-inline-end: 0 !important;
+}
+#tabbrowser-tabs[orient="horizontal"] ~ #alltabs-button {
+  margin-inline-start: 2px;
 }
