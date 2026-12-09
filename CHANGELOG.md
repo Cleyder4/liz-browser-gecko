@@ -2,6 +2,10 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.3
+- Corrigido: o Google (e outros sites) abria na versão antiga e simples, com o Google Imagens espremido e as opções embaixo da barra de pesquisa sumindo. O Liz agora se apresenta aos sites também como Firefox 161, e eles mostram a versão normal da página.
+- Corrigido: arrastar a borda da barra lateral para a esquerda fazia a barra sumir de vez. Ela não fica mais estreita a ponto de recolher, e se já estiver recolhida, volta aberta ao abrir o Liz.
+
 ## 1.4.2
 - Criar espaço como no Zen: o "+" abre o painel "Criar um espaço" ocupando a barra lateral, com nome, cor, perfil, tema e os botões Criar espaço e Cancelar. O espaço novo aparece na hora, nas bolinhas do rodapé.
 - Bolinhas dos espaços no rodapé, entre a Biblioteca e o "+", para trocar de espaço.

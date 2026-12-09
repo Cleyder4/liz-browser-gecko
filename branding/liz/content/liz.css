@@ -2078,3 +2078,8 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 #liz-space-creator .liz-sc-profile-btn:hover {
   background: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.14));
 }
+
+/* 1.4.3: a barra lateral nao fica estreita a ponto de recolher (e sumir) ao arrastar a borda */
+:root[liz-urlbar-sidebar] sidebar-main[expanded] {
+  min-width: 180px !important;
+}

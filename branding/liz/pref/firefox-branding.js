@@ -81,6 +81,10 @@ pref("extensions.pocket.enabled", false);
 pref("browser.contentblocking.category", "standard");
 pref("privacy.globalprivacycontrol.enabled", true);
 
+// ---- Compatibilidade com sites: o "user agent" leva o "Firefox/161.0" (sem ele, o Google e outros
+// sites nao reconhecem o navegador e mandam a versao simples/antiga da pagina, como no Linux)
+pref("general.useragent.compatMode.firefox", true);
+
 // ---- Idioma: interface e paginas em portugues do Brasil
 pref("intl.locale.requested", "pt-BR");
 pref("intl.accept_languages", "pt-BR, pt, en-US, en");

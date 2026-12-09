@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.4.2",
+  VERSION: "1.4.3",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -2625,7 +2625,35 @@ Object.assign(LizBrowser, {
     }
     queue();
   },
+  // 1.4.3: arrastar a borda da barra lateral para a esquerda deixava ela "recolhida" (modo de icones do
+  // Firefox), que no Liz nao mostra nada: a barra sumia e nao tinha como voltar. Agora ela nunca recolhe,
+  // e se ja estiver recolhida (sessao salva assim) volta aberta.
+  initSidebarGuard() {
+    let sm = document.querySelector("sidebar-main");
+    if (!sm) {
+      return;
+    }
+    let fix = () => {
+      if (sm.hasAttribute("expanded") || !Services.prefs.getBoolPref("sidebar.verticalTabs", false)) {
+        return;
+      }
+      try {
+        let st = SidebarController._state;
+        st.launcherDragActive = false;
+        st.launcherExpanded = true;
+        if (!(st.expandedLauncherWidth >= 180)) {
+          st.expandedLauncherWidth = 240;
+        }
+        SidebarController.updateToolbarButton?.();
+      } catch (e) {
+        console.error("Liz: reabrir barra lateral", e);
+      }
+    };
+    new MutationObserver(() => setTimeout(fix, 0)).observe(sm, { attributes: true, attributeFilter: ["expanded"] });
+    setTimeout(fix, 500);
+  },
   initFolderKeeper() {
+    this.safe("sidebarGuard", () => this.initSidebarGuard());
     this.safe("spaceRouting", () => this.initSpaceRouting());
     this.safe("folderDrop", () => this.initFolderDrop());
     this.safe("zenOrder", () => this.initZenOrder());

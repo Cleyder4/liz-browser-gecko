@@ -4,6 +4,16 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.3', date: 'dezembro de 2026',
+    summary: 'Correções: o Google volta a abrir na versão normal, e a barra lateral não some mais ao arrastar a borda.',
+    new: [],
+    better: [],
+    fix: [
+      'O Google abria na <b>versão antiga e simples</b>, com o Google Imagens espremido e as opções da pesquisa sumindo',
+      'Arrastar a borda da barra lateral para a esquerda fazia a <b>barra sumir</b> de vez',
+    ],
+  },
+  {
     v: '1.4.2', date: 'dezembro de 2026',
     summary: 'Espaços e pastas ainda mais parecidos com os do Zen: criar espaço na barra lateral, menu completo do espaço, pastas novas e arrastar abas para pastas fechadas.',
     new: [
