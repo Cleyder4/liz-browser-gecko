@@ -234,7 +234,7 @@ jobs:
           # so Linux: SHA256SUMS-linux.txt (o PC publica o SHA256SUMS.txt do Windows); com o Windows do CI: um so arquivo
           if ls out/*setup.exe >/dev/null 2>&1; then SUMS=SHA256SUMS.txt; else SUMS=SHA256SUMS-linux.txt; fi
           (cd out && sha256sum * > "../$SUMS") && mv "$SUMS" out/
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: Liz Browser Gecko ${{ needs.version.outputs.version }}
           body_path: notes.md
