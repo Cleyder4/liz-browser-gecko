@@ -10,6 +10,9 @@ OBJ=/c/mozilla-source/firefox/obj-liz
 # a versao e lida antes de compilar (o liz.js pode mudar enquanto compila)
 VER=$(grep -o 'VERSION: "[0-9.]*"' $G/branding/liz/content/liz.js | grep -o '[0-9.]*')
 mb() { powershell -NoProfile -ExecutionPolicy Bypass -File C:/mozilla-source/mb.ps1 -Cmd "$1" | tee /c/mozilla-source/inst.log | tail -1; grep -q "EXIT=0" /c/mozilla-source/inst.log || iconv -f utf-16 -t utf-8 /c/mozilla-source/inst.log | grep -q "EXIT=0"; }
+# extensoes que ja vem com o Liz (o "build faster" nao le moz.build novo)
+mkdir -p $OBJ/dist/bin/distribution/extensions
+cp -f $G/branding/liz/distribution/extensions/*.xpi $OBJ/dist/bin/distribution/extensions/
 bash /c/mozilla-source/repack.sh
 # pacote com todos os idiomas (o padrao continua pt-BR pelo intl.locale.requested)
 mb "cd /c/mozilla-source/firefox && ./mach package-multi-locale --locales $LOCALES > /c/mozilla-source/multi.log 2>&1; echo EXIT=\$?"

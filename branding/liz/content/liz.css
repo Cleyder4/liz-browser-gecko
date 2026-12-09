@@ -2100,3 +2100,19 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 #tabbrowser-tabs[orient="horizontal"] ~ #alltabs-button {
   margin-inline-start: 2px;
 }
+
+/* 1.4.4: botao da VPN embutida */
+#liz-vpn-button {
+  list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-off.svg");
+  -moz-context-properties: fill, stroke, fill-opacity;
+}
+#liz-vpn-button[vpn-on] {
+  list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-on.svg");
+  fill: var(--icon-color-success, #3fe1b0);
+}
+#liz-vpn-button[vpn-error] {
+  fill: var(--icon-color-critical, #ff6a75);
+}
+#liz-vpn-button > .toolbarbutton-icon {
+  width: calc(2 * var(--toolbarbutton-inner-padding, 8px) + 16px);
+}

@@ -131,3 +131,6 @@ pref("liz.shortcuts.zen", true);         // Ctrl+Shift+C copia o endereco, Ctrl+
 pref("browser.ctrlTab.sortByRecentlyUsed", true); // Ctrl+Tab na ordem de uso, como no Zen
 pref("browser.shell.customIcon.enabled", true);          // Configuracoes > Aparencia > Mais icones (icones do Liz)
 pref("liz.palette.newTabButton", true);  // o botao "Nova aba" abre a caixa de pesquisa (como no Zen)
+
+// 1.4.4: VPN embutida do Firefox (gratis, 50 GB por mes, entra com a conta Mozilla)
+pref("browser.ipProtection.enabled", true);

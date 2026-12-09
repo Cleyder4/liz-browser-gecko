@@ -1968,6 +1968,45 @@ var LizBrowser = {
 
   // Abas na horizontal: conta, extensoes e o menu (que ficavam na barra de endereco, embaixo a direita)
   // sobem para a fileira das abas, ao lado da Biblioteca. Na vertical voltam para o lugar delas.
+  // 1.4.4: VPN embutida do Firefox. O botao original fica escondido no menu de sobra na barra
+  // lateral, entao o Liz poe um botao proprio ao lado do botao da barra (ou nos icones de cima na
+  // horizontal) que abre o mesmo painel e mostra se ela esta ligada.
+  initVpnButton() {
+    if (!Services.prefs.getBoolPref("browser.ipProtection.enabled", false) || document.getElementById("liz-vpn-button")) {
+      return;
+    }
+    let btn = this.el("toolbarbutton", { id: "liz-vpn-button", class: "toolbarbutton-1", tooltiptext: "VPN do Liz", label: "VPN" });
+    btn.addEventListener("command", () => {
+      try {
+        PanelUI.showSubView("PanelUI-ipprotection", btn);
+      } catch (e) {
+        console.error("Liz: VPN", e);
+      }
+    });
+    let sync = () => {
+      let src = document.getElementById("ipprotection-button");
+      btn.toggleAttribute("vpn-on", !!src?.classList.contains("ipprotection-on") || !!src?.classList.contains("ipprotection-included") || !!src?.classList.contains("ipprotection-excluded"));
+      btn.toggleAttribute("vpn-error", !!src?.classList.contains("ipprotection-error") || !!src?.classList.contains("ipprotection-network-error"));
+      if (src && !btn._lizObserved) {
+        btn._lizObserved = true;
+        new MutationObserver(sync).observe(src, { attributes: true, attributeFilter: ["class"] });
+      }
+    };
+    let place = () => {
+      let horizontal = !Services.prefs.getBoolPref("sidebar.verticalTabs", false);
+      if (horizontal) {
+        let box = document.getElementById("liz-top-icons");
+        box?.insertBefore(btn, document.getElementById("PanelUI-button")?.parentNode === box ? document.getElementById("PanelUI-button") : null);
+      } else {
+        let sb = document.getElementById("sidebar-button");
+        sb?.after(btn);
+      }
+      sync();
+    };
+    place();
+    Services.prefs.addObserver("sidebar.verticalTabs", () => setTimeout(place, 50));
+    setTimeout(sync, 2000);
+  },
   TOP_ICONS: ["fxa-toolbar-menu-button", "unified-extensions-button", "PanelUI-button"],
   placeTopIcons() {
     let horizontal = !Services.prefs.getBoolPref("sidebar.verticalTabs", false);
@@ -2267,6 +2306,7 @@ var LizBrowser = {
     this.safe("library", () => this.initLibrary());
     this.safe("dragImage", () => this.initFolderDragImage());
     this.safe("zenFeatures", () => this.initZenFeatures());
+    this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
     // icone escolhido diferente do cubo: confere os atalhos do Windows uma vez por sessao
     this.safe("shortcutIcons", () => {
       if (!Services.prefs.getStringPref("liz.ui.logo", "cube").startsWith("cube") && !LizBrowser._shortcutsChecked) {

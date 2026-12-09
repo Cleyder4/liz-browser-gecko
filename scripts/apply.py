@@ -293,6 +293,18 @@ def main():
         "    except Exception:  # liz: tambem repositorio sem commits\n",
     )
 
+    # 1.4.4: o pacote leva a pasta distribution/ (uBlock Origin ja instalado); o Firefox so empacota
+    # essa pasta nos builds da Mozilla
+    edit_once(
+        os.path.join(src, "browser", "installer", "package-manifest.in"),
+        "; liz: distribution",
+        "#if defined(BUILT_BY_MOZILLA)
+@RESPATH@/distribution/*
+#endif",
+        "; liz: distribution
+@RESPATH@/distribution/*",
+    )
+
     print("== 5/5 mozconfig")
     if a.mozconfig:
         target = os.path.join(src, "mozconfig")

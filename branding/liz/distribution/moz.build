@@ -1,0 +1,4 @@
+# Liz Browser: extensoes que ja vem com o navegador (instaladas no perfil na primeira abertura).
+# O uBlock Origin e o arquivo oficial e assinado do addons.mozilla.org.
+FINAL_TARGET = "dist/bin"
+FINAL_TARGET_FILES.distribution.extensions += ["extensions/uBlock0@raymondhill.net.xpi"]
