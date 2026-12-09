@@ -131,7 +131,7 @@ footer a{color:#fff}
   <h1>Tudo o que mudou<br>no Liz</h1>
   <p>Cada versão nova do Liz entra aqui, com o que mudou e o instalador daquela versão para Windows e Linux. O próprio navegador também avisa quando sai uma versão nova.</p>
   <div class="lat">
-   <span class="badge px"><i></i>Versão atual <span id="cur">1.4.2</span></span>
+   <span class="badge px"><i></i>Versão atual <span id="cur">1.4.3</span></span>
    <a class="btn main js-dl js-os" href="https://github.com/liz-browser/liz-browser.github.io/releases/latest">Baixar para Windows</a>
    <a class="btn ghost" href="https://github.com/liz-browser/liz-browser.github.io/releases">Todas as Releases no GitHub</a>
   </div>
@@ -160,6 +160,10 @@ footer a{color:#fff}
 # Histórico de versões
 
 O texto de cada seção vira a descrição da Release no GitHub.
+
+## 1.4.3
+- Corrigido: o Google (e outros sites) abria na versão antiga e simples, com o Google Imagens espremido e as opções embaixo da barra de pesquisa sumindo. O Liz agora se apresenta aos sites também como Firefox 161, e eles mostram a versão normal da página.
+- Corrigido: arrastar a borda da barra lateral para a esquerda fazia a barra sumir de vez. Ela não fica mais estreita a ponto de recolher, e se já estiver recolhida, volta aberta ao abrir o Liz.
 
 ## 1.4.2
 - Criar espaço como no Zen: o "+" abre o painel "Criar um espaço" ocupando a barra lateral, com nome, cor, perfil, tema e os botões Criar espaço e Cancelar. O espaço novo aparece na hora, nas bolinhas do rodapé.
@@ -344,7 +348,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
  };
  const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
  // Instaladores já publicados nas Releases (atualizar a cada versão nova). Se a API do GitHub responder, ela manda.
- const KNOWN = {"1.4.2": {win: 1, lin: 1}, "1.4.1": {win: 1, lin: 1}, "1.4.0": {win: 1, lin: 1}, "1.3.9": {win: 1}, "1.3.7": {win: 1}, "1.3.6": {win: 1}, "1.3.4": {win: 1}};
+ const KNOWN = {"1.4.3": {win: 1}, "1.4.2": {win: 1, lin: 1}, "1.4.1": {win: 1, lin: 1}, "1.4.0": {win: 1, lin: 1}, "1.3.9": {win: 1}, "1.3.7": {win: 1}, "1.3.6": {win: 1}, "1.3.4": {win: 1}};
  const asset = (v, k) => gh + "/releases/download/v" + v + "/liz-gecko-" + v + (k === "win" ? "-windows-x64-setup.exe" : "-linux-x86_64.tar.xz");
  const dlIcon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';
  let notes = [], rels = {}, srcTxt = "";
