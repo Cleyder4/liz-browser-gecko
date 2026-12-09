@@ -15,7 +15,7 @@
   Leve, sem telemetria, em 41 idiomas (português do Brasil por padrão), para <b>Windows</b> e <b>Linux</b>.
 </p>
 
-<p align="center"><a href="https://liz-browser.github.io/"><b>Site do Liz</b></a> · <a href="../../releases/latest">Baixar</a> · <a href="https://liz-browser.github.io/patchnotes.html">Patch notes</a></p>
+<p align="center"><a href="https://liz-browser.github.io/"><b>Site do Liz</b></a> · <a href="../../releases/latest">Baixar</a> · <a href="https://liz-browser.github.io/patchnotes.html">Patch notes</a> · <a href="CODE_SIGNING_POLICY.md">Code signing policy</a> · <a href="PRIVACY.md">Privacidade</a></p>
 
 <p align="center">
   <img src="docs/assets/print-principal.png" alt="Liz Browser com a barra lateral, Essenciais, espaço e pastas" width="90%">
@@ -201,6 +201,12 @@ O Liz não mexe no código C++/Rust do Firefox: ele entra como uma marca (`brows
 
 Se o build no Actions passar do limite de 6 h, defina as variáveis `LIZ_WINDOWS_RUNNER` / `LIZ_LINUX_RUNNER` com um runner maior ou próprio.
 
+## Assinatura de código (Code signing policy)
+
+O Liz pediu assinatura de código gratuita ao programa de código aberto da SignPath Foundation. Quando aprovado: *Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).* Até lá, o Windows pode mostrar o aviso do SmartScreen ao abrir o instalador (*Mais informações › Executar assim mesmo*).
+
+Só o instalador do Windows compilado pelo GitHub Actions a partir deste repositório é assinado, e cada assinatura é aprovada à mão. Papéis da equipe, regras e privacidade: **[Code signing policy](CODE_SIGNING_POLICY.md)** · **[Política de privacidade](PRIVACY.md)**.
+
 ## Contribuir
 
 Veja [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -221,3 +227,4 @@ Código sob a [Mozilla Public License 2.0](LICENSE), como o Firefox. O Liz não 
 - **Performance**: same engine as Zen, but 39–48% less RAM with the same pages (~700 MB vs ~1,350 MB with 1 tab; ~1,315 MB vs ~2,145 MB with 5 tabs). See `docs/memoria.md`.
 - **Code**: the whole UI lives in `branding/liz/content/liz.js` + `liz.css`; Firefox's C++/Rust code is untouched.
 - **License**: MPL-2.0.
+- **Code signing policy**: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Free code signing provided by SignPath.io, certificate by SignPath Foundation (application pending). **Privacy policy**: [PRIVACY.md](PRIVACY.md).

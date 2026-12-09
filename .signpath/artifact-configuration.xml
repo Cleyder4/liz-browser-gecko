@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Artifact configuration do Liz Browser na SignPath (cole no projeto, em Artifact Configurations).
+  O GitHub Actions envia o instalador dentro de um .zip (actions/upload-artifact), por isso a raiz e <zip-file>.
+  product-name / product-version sao os dados que o workflow grava no instalador (passo "Marca do Liz").
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="liz-gecko-${version}-windows-x64-setup.exe" product-name="Liz Browser Gecko" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

@@ -8,6 +8,13 @@
 # Compilar o Firefox inteiro leva de 2 a 5 horas num runner comum do GitHub (4 nucleos).
 # O limite de um job e 6 h. Se estourar, use um runner maior ou proprio definindo as variaveis
 # do repositorio LIZ_LINUX_RUNNER e LIZ_WINDOWS_RUNNER (Settings > Secrets and variables > Actions > Variables).
+#
+# Assinatura de codigo (SignPath Foundation, veja CODE_SIGNING_POLICY.md e .signpath/README.md):
+#   - LIZ_WINDOWS_CI = true (variavel): as tags tambem compilam o Windows aqui e anexam o instalador na Release.
+#   - SIGNPATH_ORGANIZATION_ID (variavel) + SIGNPATH_API_TOKEN (secret): o instalador do Windows vai para a
+#     SignPath, espera a aprovacao manual e a Release recebe o instalador assinado. Sem elas, nada e assinado.
+#   - Para a SignPath aceitar, todos os jobs ate a assinatura precisam rodar em runners do GitHub:
+#     deixe LIZ_WINDOWS_RUNNER vazio.
 name: Release
 
 on:
@@ -82,11 +89,12 @@ jobs:
           path: liz-gecko-*-linux-x86_64.tar.xz
           if-no-files-found: error
 
-  # O instalador do Windows e gerado e publicado a partir do PC (scripts/gerar-instalador.sh).
-  # Aqui ele so roda a mao (Run workflow); nas tags o CI publica so o Linux.
+  # Hoje o instalador do Windows e gerado e publicado a partir do PC (scripts/gerar-instalador.sh).
+  # Aqui ele roda a mao (Run workflow) e, com LIZ_WINDOWS_CI = true, tambem nas tags. So o instalador
+  # compilado aqui pode ser assinado pela SignPath (eles conferem que saiu deste repositorio).
   windows:
     needs: version
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.ref_type == 'tag' && vars.LIZ_WINDOWS_CI == 'true')
     runs-on: ${{ vars.LIZ_WINDOWS_RUNNER || 'windows-2022' }}
     timeout-minutes: 360
     env:
@@ -119,6 +127,27 @@ jobs:
         run: cd /c/b/firefox && ./mach --no-interactive bootstrap --application-choice browser
       - name: Compilar
         run: cd /c/b/firefox && ./mach build
+      - name: Marca do Liz nos dados do instalador
+        # O instalador do Firefox e um 7-Zip SFX cujos dados (Propriedades > Detalhes) dizem "Firefox" e "Mozilla".
+        # Troca pelos do Liz antes de empacotar: e o que a SignPath confere (product-name / product-version).
+        shell: pwsh
+        run: |
+          $rc = "$env:RUNNER_TEMP\rcedit-x64.exe"
+          Invoke-WebRequest https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe -OutFile $rc
+          if ((Get-FileHash $rc -Algorithm SHA256).Hash -ne '3E7801DB1A5EDBEC91B49A24A094AAD776CB4515488EA5A4CA2289C400EADE2A') { throw 'rcedit com hash inesperado' }
+          $stubs = Get-ChildItem C:\b\firefox\other-licenses\7zstub\firefox\7zSD*.sfx
+          if (-not $stubs) { throw 'stub 7zSD*.sfx nao encontrado' }
+          foreach ($f in $stubs) {
+            & $rc $f.FullName --set-version-string ProductName "Liz Browser Gecko" `
+              --set-version-string FileDescription "Liz Browser Gecko Setup" `
+              --set-version-string CompanyName "Liz Browser" `
+              --set-version-string LegalCopyright "Liz Browser contributors, MPL-2.0" `
+              --set-version-string InternalName "liz-gecko-setup" `
+              --set-version-string OriginalFilename "liz-gecko-setup.exe" `
+              --set-file-version "$env:VER" --set-product-version "$env:VER"
+            if ($LASTEXITCODE -ne 0) { throw "rcedit falhou em $($f.Name)" }
+            Write-Host "marca do Liz em $($f.Name)"
+          }
       - name: Gerar o instalador (pt-BR)
         run: |
           cd /c/b/firefox
@@ -128,14 +157,53 @@ jobs:
           SETUP=$(ls obj-liz/dist/install/sea/liz-*.pt-BR.win64.installer.exe obj-liz/dist/liz-*.pt-BR.win64.installer.exe 2>/dev/null | head -n 1)
           cp "$SETUP" "$(cygpath "$GITHUB_WORKSPACE")/liz-gecko-$VER-windows-x64-setup.exe"
       - uses: actions/upload-artifact@v4
+        id: unsigned
+        with:
+          name: liz-windows-unsigned
+          path: liz-gecko-*-windows-x64-setup.exe
+          if-no-files-found: error
+    outputs:
+      artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+
+  # Assinatura pela SignPath Foundation. Fica desligada ate o pedido ser aprovado e as variaveis
+  # SIGNPATH_* existirem. Cada pedido de assinatura espera a aprovacao manual no site da SignPath.
+  sign-windows:
+    needs: [version, windows]
+    if: vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Pedir a assinatura e esperar a aprovacao
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'liz-browser' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
+          github-artifact-id: ${{ needs.windows.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 21000
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(needs.version.outputs.version) }}
+      - name: Conferir
+        run: ls -la signed && test -n "$(ls signed/liz-gecko-*-windows-x64-setup.exe)"
+      - uses: actions/upload-artifact@v4
         with:
           name: liz-windows
-          path: liz-gecko-*-windows-x64-setup.exe
+          path: signed/liz-gecko-*-windows-x64-setup.exe
           if-no-files-found: error
 
   release:
-    needs: [version, linux]
-    if: github.ref_type == 'tag'
+    needs: [version, linux, windows, sign-windows]
+    if: >-
+      always() && github.ref_type == 'tag' && needs.linux.result == 'success' &&
+      (needs.windows.result == 'success' || needs.windows.result == 'skipped') &&
+      (needs.sign-windows.result == 'success' || needs.sign-windows.result == 'skipped')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -143,19 +211,33 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          name: liz-linux
           path: out
-          merge-multiple: true
+      # Windows compilado aqui: o assinado, se a SignPath estiver ligada; senao o sem assinatura
+      - if: needs.sign-windows.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: liz-windows
+          path: out
+      - if: needs.windows.result == 'success' && needs.sign-windows.result != 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: liz-windows-unsigned
+          path: out
       - name: Notas da versao
         run: |
           VER=${{ needs.version.outputs.version }}
           # pega a secao "## VER" do CHANGELOG.md
           awk -v v="## $VER" 'index($0,v)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Liz Browser Gecko $VER" > notes.md
-          (cd out && sha256sum * > SHA256SUMS-linux.txt)
+          printf '\n---\n[Code signing policy](https://github.com/%s/blob/main/CODE_SIGNING_POLICY.md) · [Privacidade](https://github.com/%s/blob/main/PRIVACY.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY" >> notes.md
+          # so Linux: SHA256SUMS-linux.txt (o PC publica o SHA256SUMS.txt do Windows); com o Windows do CI: um so arquivo
+          if ls out/*setup.exe >/dev/null 2>&1; then SUMS=SHA256SUMS.txt; else SUMS=SHA256SUMS-linux.txt; fi
+          (cd out && sha256sum * > "../$SUMS") && mv "$SUMS" out/
       - uses: softprops/action-gh-release@v2
         with:
           name: Liz Browser Gecko ${{ needs.version.outputs.version }}
           body_path: notes.md
           files: out/*
-          # a versao ja pode ter sido publicada do PC com o instalador do Windows: so junta o Linux
+          # a versao ja pode ter sido publicada do PC com o instalador do Windows: so junta o que o CI gerou
           append_body: false
