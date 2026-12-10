@@ -2,6 +2,16 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.4
+- Novo: o uBlock Origin já vem instalado e ligado, bloqueando anúncios e rastreadores como no Brave.
+- Novo: VPN embutida. Um botão no alto da barra lateral (ou junto dos ícones de cima no modo horizontal) liga a VPN grátis do Firefox, com 50 GB por mês e login na conta Mozilla. A disponibilidade depende do país.
+- Novo: depois de uma atualização, as novidades abrem dentro da pasta "Liz Patch Notes".
+- A barra lateral do modo compacto desliza ao aparecer e ao sumir, mesmo com as animações do Windows desligadas.
+- Trocar o logo nas configurações troca também o ícone dos atalhos da área de trabalho, do menu Iniciar e da barra de tarefas.
+- Na barra de cima (modo horizontal), o ícone da Biblioteca fica junto dos outros ícones.
+- A página de novidades ficou mais simples e limpa.
+- Corrigido: o Google ainda abria na versão antiga em alguns computadores. O Liz agora se apresenta aos sites como um Firefox comum.
+
 ## 1.4.3
 - Corrigido: o Google (e outros sites) abria na versão antiga e simples, com o Google Imagens espremido e as opções embaixo da barra de pesquisa sumindo. O Liz agora se apresenta aos sites também como Firefox 161, e eles mostram a versão normal da página.
 - Corrigido: arrastar a borda da barra lateral para a esquerda fazia a barra sumir de vez. Ela não fica mais estreita a ponto de recolher, e se já estiver recolhida, volta aberta ao abrir o Liz.

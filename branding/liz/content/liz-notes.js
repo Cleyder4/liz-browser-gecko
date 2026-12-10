@@ -4,6 +4,24 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.4', date: 'dezembro de 2026',
+    summary: 'Bloqueador de anúncios e VPN embutidos, barra lateral suave e uma página de novidades mais limpa.',
+    new: [
+      '<b>uBlock Origin</b> já vem instalado e ligado: bloqueia anúncios e rastreadores, como no Brave',
+      '<b>VPN embutida</b>: um botão no alto da barra lateral liga a VPN grátis do Firefox (50 GB por mês, com conta Mozilla)',
+      'As novidades de cada atualização abrem dentro da pasta <b>Liz Patch Notes</b>',
+    ],
+    better: [
+      'A barra lateral do modo compacto <b>desliza</b> ao aparecer e ao sumir, mesmo com as animações do Windows desligadas',
+      'Trocar o logo nas configurações troca também o ícone dos <b>atalhos</b> da área de trabalho, do menu Iniciar e da barra de tarefas',
+      'Na barra de cima, o ícone da <b>Biblioteca</b> fica junto dos outros',
+      'Página de novidades mais simples e limpa',
+    ],
+    fix: [
+      'O Google ainda abria na <b>versão antiga</b> em alguns computadores: o Liz agora se apresenta aos sites como um Firefox comum',
+    ],
+  },
+  {
     v: '1.4.3', date: 'dezembro de 2026',
     summary: 'Correções: o Google volta a abrir na versão normal, e a barra lateral não some mais ao arrastar a borda.',
     new: [],

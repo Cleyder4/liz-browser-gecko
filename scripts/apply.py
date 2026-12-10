@@ -298,11 +298,8 @@ def main():
     edit_once(
         os.path.join(src, "browser", "installer", "package-manifest.in"),
         "; liz: distribution",
-        "#if defined(BUILT_BY_MOZILLA)
-@RESPATH@/distribution/*
-#endif",
-        "; liz: distribution
-@RESPATH@/distribution/*",
+        "#if defined(BUILT_BY_MOZILLA)" + chr(10) + "@RESPATH@/distribution/*" + chr(10) + "#endif",
+        "; liz: distribution" + chr(10) + "@RESPATH@/distribution/*",
     )
 
     print("== 5/5 mozconfig")
