@@ -1,0 +1,6 @@
+• Menu in a bottom sheet, with Extensions, History, Bookmarks and Downloads
+• Tab screen with thumbnails, inactive tabs and tabs from your other devices
+• One-off search (Google, DuckDuckGo, Bing, Startpage, Brave, Ecosia, Wikipedia)
+• Address bar at the top or bottom; tabs in a sidebar or a horizontal strip
+• Sync with Liz on desktop through a Mozilla account
+• Choose the app icon, and the animated magic cube

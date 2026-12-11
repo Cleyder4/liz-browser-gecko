@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: a tela de abertura do sistema mostra o cubo; depois o app monta o cubo animado -->
+    <style name="Theme.Liz" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/liz_bg</item>
+        <item name="android:colorAccent">@color/liz_accent</item>
+        <item name="android:colorPrimary">@color/liz_accent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/liz_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_fg_cube</item>
+        <item name="android:windowSplashScreenAnimationDuration">300</item>
+    </style>
+</resources>

@@ -1,0 +1,19 @@
+<p><b>Liz</b> is a free, open source web browser built on the Firefox engine (GeckoView), with the interface of Liz Browser for desktop: spaces, Essentials, folders and the magic cube. No ads and no telemetry. The interface is in Brazilian Portuguese.</p>
+
+<p><b>Features</b></p>
+<ul>
+<li><b>Spaces</b> with a name and colour, <b>Essentials</b> pinned in every space and <b>folders</b> in the sidebar.</li>
+<li><b>Tab screen</b> with page thumbnails. Swipe a card to close the tab. Idle tabs move to "Inactive tabs".</li>
+<li><b>Menu</b> in a bottom sheet: back, forward, reload, share, bookmarks, history, downloads, find in page and desktop site.</li>
+<li><b>One-off search</b>: search just this once with Google (default), DuckDuckGo, Bing, Startpage, Brave Search, Ecosia or Wikipedia.</li>
+<li><b>Layout</b>: address bar at the top or bottom, tabs in a sidebar or in a horizontal strip.</li>
+<li><b>Firefox extensions</b> (addons.mozilla.org), such as uBlock Origin.</li>
+<li><b>Sync</b> with Liz on desktop through a Mozilla account: spaces, folders, tabs and Essentials, end-to-end encrypted. It also shows the tabs open on your other devices.</li>
+<li><b>App icon</b> of your choice: cube, LGBTQIAPN+ cube, frog, cat or dog.</li>
+<li><b>Glance</b>: long-press a link to preview the page without leaving the current one.</li>
+<li>Tracking protection on by default, and idle tabs are unloaded to save memory.</li>
+</ul>
+
+<p><b>Privacy</b>: Liz does not collect, sell or share your data. Full policy: https://liz-browser.github.io/privacidade.html</p>
+
+<p>Liz is not affiliated with Mozilla. Firefox is a trademark of the Mozilla Foundation.</p>

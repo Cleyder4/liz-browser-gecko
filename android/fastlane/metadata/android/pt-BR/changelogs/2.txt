@@ -1,0 +1,6 @@
+• Menu num painel que sobe de baixo, com Extensões, Histórico, Favoritos e Downloads
+• Tela de abas com miniaturas, abas inativas e as abas dos outros aparelhos
+• Buscador da vez (Google, DuckDuckGo, Bing, Startpage, Brave, Ecosia, Wikipédia)
+• Barra em cima ou embaixo; abas na lateral ou na horizontal
+• Sincronização com o Liz do computador pela Conta Mozilla
+• Ícone do app à escolha e o cubo mágico animado

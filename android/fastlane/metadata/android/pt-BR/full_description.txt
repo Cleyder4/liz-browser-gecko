@@ -1,0 +1,19 @@
+<p>O <b>Liz</b> é um navegador gratuito e de código aberto, feito sobre o motor do Firefox (GeckoView), com a interface do Liz Browser do computador: espaços, Essenciais, pastas e o cubo mágico. Sem anúncios e sem telemetria.</p>
+
+<p><b>O que tem</b></p>
+<ul>
+<li><b>Espaços</b> com nome e cor, <b>Essenciais</b> fixos em todos os espaços e <b>pastas</b> na barra lateral.</li>
+<li><b>Tela de abas</b> com miniaturas das páginas. Deslize um cartão para fechar a aba. Abas paradas vão para "Abas inativas".</li>
+<li><b>Menu</b> num painel que sobe de baixo: voltar, avançar, recarregar, compartilhar, favoritos, histórico, downloads, localizar na página e site para computador.</li>
+<li><b>Buscador da vez</b>: pesquise só desta vez no Google (padrão), DuckDuckGo, Bing, Startpage, Brave Search, Ecosia ou Wikipédia.</li>
+<li><b>Layout</b>: barra de endereço em cima ou embaixo, abas na barra lateral ou numa fileira horizontal.</li>
+<li><b>Extensões do Firefox</b> (addons.mozilla.org), como o uBlock Origin.</li>
+<li><b>Sincronização</b> com o Liz do computador pela Conta Mozilla: espaços, pastas, abas e Essenciais, criptografados de ponta a ponta. Também mostra as abas abertas nos seus outros aparelhos.</li>
+<li><b>Ícone do app</b> à escolha: cubo, cubo LGBTQIAPN+, sapinho, gatinho ou cachorrinho.</li>
+<li><b>Espiada</b>: toque longo num link para ver a página sem sair da atual.</li>
+<li>Proteção contra rastreamento ligada e abas em repouso para economizar memória.</li>
+</ul>
+
+<p><b>Privacidade</b>: o Liz não coleta, não vende e não compartilha os seus dados. Política completa: https://liz-browser.github.io/privacidade.html</p>
+
+<p>O Liz não é afiliado à Mozilla. Firefox é uma marca da Mozilla Foundation.</p>

@@ -1,0 +1,1 @@
+Navegador baseado no Firefox com espaços, Essenciais e sync com o Liz do PC

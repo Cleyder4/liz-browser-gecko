@@ -1,0 +1,30 @@
+# Copie para .github/workflows/android.yml na raiz do repositório para compilar o Android no GitHub.
+name: Android
+on:
+  push:
+    tags: ["android-*"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.LIZ_ANDROID_KEYSTORE_B64 }}
+      KEYSTORE_PASS: ${{ secrets.LIZ_ANDROID_KEYSTORE_PASS }}
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - name: Chave de assinatura
+        if: ${{ env.KEYSTORE_B64 != '' }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > liz-release.jks
+          printf "storeFile=liz-release.jks\nstorePassword=%s\nkeyAlias=liz\nkeyPassword=%s\n" "$KEYSTORE_PASS" "$KEYSTORE_PASS" > keystore.properties
+      - run: chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liz-android
+          path: android/app/build/outputs/apk/release/*.apk
