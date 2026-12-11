@@ -336,114 +336,35 @@ function tick() {
   if (parts.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, fx.width, fx.height); }
 }
 
-// ================= topo =================
-const heroCube = makeCube($('#hero-cube'));
-spinForever(heroCube, 1800, 1600);
-$('#eyebrow').textContent = 'Novidades · ' + CUR.date;
-$('#lede').textContent = CUR.summary;
-// numero da versao rolando, como um odometro
-function rollVersion(el, v) {
-  el.textContent = '';
-  [...v].forEach((ch, k) => {
-    if (!/\d/.test(ch) || reduced) { el.append(ch); return; }
-    const roll = h('<span class="roll"><span></span></span>'), col = roll.firstChild;
-    const spins = 1 + k % 2, digits = [];
-    for (let s = 0; s < spins; s++) for (let n = 0; n < 10; n++) digits.push(n);
-    digits.push(+ch);
-    digits.forEach((n) => col.append(h(`<span>${n}</span>`)));
-    el.append(roll);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      col.style.transitionDelay = (300 + k * 120) + 'ms';
-      col.style.transform = `translateY(-${(digits.length - 1) / digits.length * 100}%)`;
-    }));
-  });
+// ================= pagina (1.4.5: no estilo "What's new") =================
+spinForever(makeCube($('#brand-cube')), 2600, 1200);
+// cubo decorativo no rodape, como o do Liz
+CUBE.forEach((c, k) => { const i = document.createElement('i'); i.style.left = (k % 3) * 35 + '%'; i.style.top = Math.floor(k / 3) * 35 + '%'; i.style.opacity = .35 + (k % 4) * .18; $('#deco').append(i); });
+function showRelease(r) {
+  $('#ver').textContent = r.v;
+  $('#date').textContent = r.date;
+  $('#lede').textContent = r.summary;
+  const list = [...r.new, ...r.better, ...r.fix];
+  $('#items').replaceChildren(frag(list.map((t) => `<li>${t}</li>`).join('')));
+  $('#full').href = 'https://liz-browser.github.io/patchnotes.html#v' + r.v;
+  $('#older').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.textContent === r.v));
+  document.title = 'Novidades do Liz Browser ' + r.v;
 }
-function countUp() {
-  [['new', CUR.new.length], ['better', CUR.better.length], ['fix', CUR.fix.length]].forEach(([key, end], k) => {
-    const el = $(`[data-count="${key}"]`); if (!el) return; const t0 = performance.now() + 400 + k * 140;
-    const step = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / 900)); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-}
-
-// ================= destaques =================
-function demo(kind) {
-  const win = (cls, inner) => `<div class="win ${cls}">${inner}</div>`;
-  const side = (sel = 1, n = 6) => `<div class="side">${Array.from({ length: n }, (_, k) => `<i class="${k === sel ? 'sel' : ''}"></i>`).join('')}</div>`;
-  switch (kind) {
-    case 'corner': return win('d-corner', '<div class="bar"><i class="sel"></i><i></i><i></i></div><div class="page"></div><div class="toast"><i></i><u></u></div><div class="cursor"></div>');
-    case 'notes': return win('d-notes', side(1) + '<div class="page"><b><span>1.3.6</span></b></div>');
-    case 'horiz': return win('d-horiz', '<div class="bar"><i class="sel"></i><i></i><i></i><em><i></i><i></i><i></i><i></i></em></div><div class="page"></div>');
-    case 'intro': return '<div class="d-intro"><div class="bigcube" data-cube="intro"></div><div class="steps">' + [0, 1, 2, 3, 4].map((k) => `<i style="--d:${k * .35}s"></i>`).join('') + '</div></div>';
-    case 'icons': return '<div class="d-icons">' + ['pride', 'frog', 'cat', 'dog'].map((k, n) => `<div class="ic" style="--d:${n * .18}s">${k === 'pride' ? '<div class="bigcube" data-cube="pride" style="width:40px;height:40px"></div>' : pxSvg(PETS[k][1], PETS[k][0])}</div>`).join('') + '</div>';
-    case 'nofox': return '<div class="d-nofox"><div class="fox"></div><div class="cube9">' + CUBE.map((c, k) => `<i style="background:${c};--d:${(k % 3 + Math.floor(k / 3)) * .05}s"></i>`).join('') + '</div></div>';
-    case 'colors': return '<div class="d-colors">' + ['#a855f7', '#ec4899', '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#14b8a6', '#94a3b8', '#71717a', '#0a0a0a'].map((c, k) => `<i class="${k > 7 ? 'new' : ''}" style="background:${c};--d:${k * .08}s"></i>`).join('') + '</div>';
-    case 'page': return '<div class="d-page">' + [70, 120, 90, 150, 60, 130, 100, 80].map((v, k) => `<b style="--h:${v}px;--d:${k * .12}s"></b>`).join('') + '</div>';
-    default: return `<div class="d-px">${pxSvg(PX[kind.slice(3)] || PX.spark)}</div>`;
-  }
-}
-const spot = $('#spot');
-if (spot) SPOT.forEach((s, k) => {
-  const card = h(`<article class="hl${s.big ? ' big' : ''}" style="--d:${(k % 3) * .09}s">
-    <span class="ver${s.v === CUR.v ? ' now' : ''}">${s.v === CUR.v ? 'NOVO · ' : ''}${s.v}</span>
-    <div class="stage">${demo(s.demo)}</div>
-    <div class="txt"><h3>${s.title}</h3><p>${s.text}</p></div></article>`);
-  spot.append(card);
-  card.querySelectorAll('[data-cube]').forEach((b) => {
-    const c = makeCube(b, b.dataset.cube === 'pride' ? PRIDE : CUBE);
-    spinForever(c, b.dataset.cube === 'pride' ? 1400 : 1100, 800 + k * 200);
-  });
-  // inclina o cartao seguindo o mouse
-  card.addEventListener('mousemove', (e) => {
-    if (!card.classList.contains('live')) return;
-    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    card.style.setProperty('--mx', x * 100 + '%'); card.style.setProperty('--my', y * 100 + '%');
-    card.style.setProperty('--ry', (x - .5) * 7 + 'deg'); card.style.setProperty('--rx', (.5 - y) * 7 + 'deg');
-  });
-  card.addEventListener('mouseleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-});
-
-// ================= versoes =================
-const tabs = $('#tabs'), pill = $('.pill', tabs), rel = $('#release');
-function movePill(b) { pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px'; }
-function showRelease(r, btn, animate = true) {
-  tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
-  movePill(btn);
-  const grp = (key, label, list) => !list.length ? '' : `<section class="grp ${key}"><h3><span class="k">${label}</span><small>${list.length} ${list.length === 1 ? 'item' : 'itens'}</small></h3>
-    <ul>${list.map((t, i) => `<li style="--i:${i}">${t}</li>`).join('')}</ul></section>`;
-  rel.replaceChildren(frag(`<div class="head"><h2>Liz ${r.v}</h2><span>${r.date}</span>${r === CUR ? '<span class="tag">atual</span>' : ''}</div>
-    <p class="summary">${r.summary}</p>${grp('new', 'Novo', r.new)}${grp('better', 'Melhorado', r.better)}${grp('fix', 'Corrigido', r.fix)}`));
-  [...rel.children].forEach((c, i) => c.style.setProperty('--i', i));
-  rel.classList.remove('swap'); void rel.offsetWidth; if (animate) rel.classList.add('swap');
-}
-RELEASES.forEach((r, k) => {
+RELEASES.forEach((r) => {
   const b = h(`<button>${r.v}</button>`);
-  b.addEventListener('click', () => showRelease(r, b));
-  tabs.append(b);
+  b.addEventListener('click', () => { showRelease(r); scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#older').append(b);
 });
-const firstTab = tabs.querySelector('button');
-
-// ================= recursos =================
-if ($('#feat')) FEATURES.forEach(([ico, t, d], k) => $('#feat').append(h(`<div class="fc rv" style="--d:${(k % 4) * .06}s"><div class="tile">${pxSvg(PX[ico])}</div><div><b>${t}</b><span>${d}</span></div></div>`)));
-
-// ================= entrada ao rolar =================
-const io = new IntersectionObserver((es) => es.forEach((e) => {
-  if (!e.isIntersecting) return;
-  const el = e.target; el.classList.add('in'); io.unobserve(el);
-  if (el.classList.contains('hl')) setTimeout(() => el.classList.add('live'), 1100);
-}), { threshold: .12 });
-function reveal() { document.querySelectorAll('.rv, .hl').forEach((el) => io.observe(el)); }
+$('#older-btn').addEventListener('click', () => $('#older').classList.toggle('open'));
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08 });
 
 // ================= abertura (so quando acabou de atualizar) =================
 const splash = $('#splash');
 let started = false;
 function startPage() {
   if (started) return; started = true;
-  rollVersion($('#hero-ver'), CUR.v);
-  countUp();
-  reveal();
-  showRelease(CUR, firstTab, false);
-  requestAnimationFrame(() => movePill(firstTab));
+  showRelease(CUR);
+  io.observe($('#show'));
 }
 function playSplash() {
   if (reduced) { startPage(); return; }
@@ -473,7 +394,5 @@ function playSplash() {
 }
 $('#replay').addEventListener('click', () => { started = true; playSplash(); });
 addEventListener('hashchange', () => { if (location.hash === '#atualizado') playSplash(); });
-addEventListener('resize', () => { const on = tabs.querySelector('button.on'); if (on) movePill(on); });
-document.title = 'Novidades do Liz Browser ' + CUR.v;
 
 if (location.hash === '#atualizado') playSplash(); else startPage();

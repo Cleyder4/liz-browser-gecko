@@ -24,4 +24,5 @@ browser.jar:
   content/branding/liz.js
   content/branding/liz-notes.html
   content/branding/liz-notes.js
+  content/branding/liz-notes-print.png
   content/branding/LizSync.sys.mjs
