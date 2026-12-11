@@ -53,6 +53,8 @@ h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}
 
 /* list */
 .list{padding:30px max(5vw,16px) 100px}
+.droidpn{padding-bottom:10px}.droidpn .wrap{max-width:1100px;margin:0 auto}.droidcard{margin-top:10px;border-color:#c48cff66}
+.droidcard .dl.win{background:var(--mint);color:#1d0838;border-color:transparent}.droidcard .dl.win small{color:#1d0838b0}
 .grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;align-items:start}
 .jump{position:sticky;top:100px;display:grid;gap:2px;max-height:calc(100vh - 120px);overflow:auto;padding-right:6px}
 .jump .px{color:var(--mute);margin-bottom:8px}
@@ -119,7 +121,7 @@ footer a{color:#fff}
 
 <header class="top">
  <a class="brand" href="index.html"><span class="lz" aria-hidden="true"></span>Liz Browser</a>
- <nav class="nav" aria-label="Seções"><a href="index.html#recursos">Recursos</a><a href="index.html#por-dentro">Por dentro</a><a href="patchnotes.html" aria-current="page">Patch notes</a><a href="index.html#codigo">Código</a></nav>
+ <nav class="nav" aria-label="Seções"><a href="index.html#recursos">Recursos</a><a href="index.html#por-dentro">Por dentro</a><a href="index.html#android">Android</a><a href="patchnotes.html" aria-current="page">Patch notes</a><a href="index.html#codigo">Código</a></nav>
  <a class="ghb js-gh" href="https://github.com/liz-browser/liz-browser.github.io" aria-label="Liz Browser no GitHub" title="Liz Browser no GitHub"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#ghi"/></svg></a>
  <a class="btn main js-dl" href="https://github.com/liz-browser/liz-browser.github.io/releases/latest">Baixar</a>
 </header>
@@ -129,11 +131,38 @@ footer a{color:#fff}
  <div class="wrap">
   <span class="px" style="color:var(--l1)">Patch notes</span>
   <h1>Tudo o que mudou<br>no Liz</h1>
-  <p>Cada versão nova do Liz entra aqui, com o que mudou e o instalador daquela versão para Windows e Linux. O próprio navegador também avisa quando sai uma versão nova.</p>
+  <p>Cada versão nova do Liz entra aqui, com o que mudou e o instalador daquela versão para Windows e Linux. O próprio navegador também avisa quando sai uma versão nova. As versões do <a href="#android">Liz para Android</a> ficam logo abaixo.</p>
   <div class="lat">
    <span class="badge px"><i></i>Versão atual <span id="cur">1.4.4</span></span>
    <a class="btn main js-dl js-os" href="https://github.com/liz-browser/liz-browser.github.io/releases/latest">Baixar para Windows</a>
    <a class="btn ghost" href="https://github.com/liz-browser/liz-browser.github.io/releases">Todas as Releases no GitHub</a>
+  </div>
+ </div>
+</section>
+
+<section class="list droidpn" id="android">
+ <div class="wrap">
+  <span class="px" style="color:var(--l1)">Android</span>
+  <div class="card droidcard">
+   <div class="ch"><h2>Liz para Android 0.2.0</h2><span class="new px">Mais nova</span><span class="date">11 de dez. de 2026</span></div>
+   <h3>Novidades</h3>
+   <ul>
+    <li>Menu ⋮ num painel que sobe de baixo: voltar, avançar, recarregar, compartilhar, favoritar e fixar nos Essenciais, mais Extensões, Histórico, Favoritos, Downloads, Localizar, Site para computador e Configurações.</li>
+    <li>Tela de abas em tela cheia, com miniaturas das páginas, abas inativas, Espaços, Essenciais e as abas dos outros aparelhos. Deslize um cartão para fechar a aba. Segure o contador de abas para abrir a barra lateral.</li>
+    <li>Buscador da vez: pesquise só desta vez no Google (padrão), DuckDuckGo, Bing, Startpage, Brave, Ecosia ou Wikipédia.</li>
+    <li>Barra de endereço em cima ou embaixo, e abas na barra lateral ou numa fileira horizontal.</li>
+    <li>Sincronização com o Liz do computador pela Conta Mozilla: espaços, pastas, abas e Essenciais, criptografados de ponta a ponta.</li>
+    <li>Ícone do app à escolha: cubo, cubo LGBTQIAPN+, sapinho, gatinho ou cachorrinho.</li>
+    <li>O cubo mágico do Liz se monta e gira na abertura, na tela inicial, na barra lateral, na tela de abas e na introdução.</li>
+    <li>Extensões do Firefox (addons.mozilla.org) e favoritos com busca.</li>
+   </ul>
+   <h3>Liz para Android 0.1.0</h3>
+   <ul><li>Primeira versão: motor GeckoView 161, espaços, Essenciais, pastas, espiada, repouso de abas e proteção contra rastreamento.</li></ul>
+   <div class="dls">
+    <a class="dl win" href="https://github.com/liz-browser/liz-browser.github.io/releases/download/android-0.2.0/liz-android-0.2.0-arm64-v8a.apk"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Android <small>arm64-v8a .apk</small></a>
+    <a class="dl" href="https://github.com/liz-browser/liz-browser.github.io/releases/download/android-0.2.0/liz-android-0.2.0-armeabi-v7a.apk">Celulares antigos <small>armeabi-v7a .apk</small></a>
+    <a class="dl" href="https://github.com/liz-browser/liz-browser.github.io/releases/tag/android-0.2.0">Ver no GitHub</a>
+   </div>
   </div>
  </div>
 </section>
@@ -151,7 +180,7 @@ footer a{color:#fff}
 <footer>
  <div class="wrap">
   <span style="display:flex;gap:10px;align-items:center"><svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><use href="#logo"/></svg><span>Liz Browser · MPL-2.0 · Criado por <strong style="color:#fff">Cleyder Rodrigues</strong></span></span>
-  <span><a href="https://github.com/liz-browser/liz-browser.github.io">Liz Browser no GitHub</a> · <a href="https://github.com/liz-browser/liz-browser.github.io/blob/main/CODE_SIGNING_POLICY.md">Code signing policy</a> · <a href="https://github.com/liz-browser/liz-browser.github.io/blob/main/PRIVACY.md">Privacidade</a> · Baseado no Firefox, com inspiração no Zen Browser e no Claude. O Liz não é afiliado à Mozilla.</span>
+  <span><a href="https://github.com/liz-browser/liz-browser.github.io">Liz Browser no GitHub</a> · <a href="https://github.com/liz-browser/liz-browser.github.io/blob/main/CODE_SIGNING_POLICY.md">Code signing policy</a> · <a href="privacidade.html">Privacidade</a> · Baseado no Firefox, com inspiração no Zen Browser e no Claude. O Liz não é afiliado à Mozilla.</span>
  </div>
 </footer>
 

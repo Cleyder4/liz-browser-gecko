@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><img alt="Baixar" src="https://img.shields.io/badge/baixar-Windows%20%7C%20Linux-a855f7?style=for-the-badge"></a>
+  <a href="android/"><img alt="Android" src="https://img.shields.io/badge/android-0.2.0-3ddc84?style=for-the-badge"></a>
   <img alt="Motor" src="https://img.shields.io/badge/motor-Gecko%20161-8f56da?style=for-the-badge">
   <img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-MPL%202.0-5b21b6?style=for-the-badge">
   <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-41-c48cff?style=for-the-badge">
@@ -15,7 +16,7 @@
   Leve, sem telemetria, em 41 idiomas (português do Brasil por padrão), para <b>Windows</b> e <b>Linux</b>.
 </p>
 
-<p align="center"><a href="https://liz-browser.github.io/"><b>Site do Liz</b></a> · <a href="../../releases/latest">Baixar</a> · <a href="https://liz-browser.github.io/patchnotes.html">Patch notes</a> · <a href="CODE_SIGNING_POLICY.md">Code signing policy</a> · <a href="PRIVACY.md">Privacidade</a></p>
+<p align="center"><a href="https://liz-browser.github.io/"><b>Site do Liz</b></a> · <a href="../../releases/latest">Baixar</a> · <a href="https://liz-browser.github.io/#android">Liz para Android</a> · <a href="https://liz-browser.github.io/patchnotes.html">Patch notes</a> · <a href="CODE_SIGNING_POLICY.md">Code signing policy</a> · <a href="https://liz-browser.github.io/privacidade.html">Privacidade</a></p>
 
 <p align="center">
   <img src="docs/assets/print-principal.png" alt="Liz Browser com a barra lateral, Essenciais, espaço e pastas" width="90%">
